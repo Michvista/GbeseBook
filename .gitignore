@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.next-e2e/
+out/
+.env
+.env.local
+.env.*.local
+!.env.example
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+.npm-cache/
+.codex-debug.mjs
+.DS_Store

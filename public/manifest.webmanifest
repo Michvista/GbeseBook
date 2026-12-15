@@ -1,0 +1,13 @@
+{
+  "name": "Gbese Book — Team Win",
+  "short_name": "Gbese Book",
+  "description": "Your shop's debt notebook, but it listens, remembers and reminds.",
+  "start_url": "/book",
+  "display": "standalone",
+  "background_color": "#F4EEDC",
+  "theme_color": "#F4EEDC",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
