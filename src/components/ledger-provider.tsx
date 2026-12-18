@@ -70,6 +70,7 @@ interface Toast {
 interface LedgerContextValue {
   snapshot: LedgerSnapshot;
   hydrated: boolean;
+  refreshRemote: () => Promise<void>;
   mode: "demo" | "remote";
   enterDemo: () => void;
   leaveDemo: () => void;
@@ -151,7 +152,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshRemote = useCallback(async () => {
-    const remote = await api<LedgerSnapshot>("/api/ledger");
+    const remote = await api<LedgerSnapshot>("/api/ledger", { signal: AbortSignal.timeout(15_000) });
     if (modeRef.current === "remote") setSnapshot(remote);
   }, []);
 
@@ -169,8 +170,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     window.sessionStorage.removeItem("gbese-app-mode");
     modeRef.current = APP_MODE;
     setMode(APP_MODE);
-    if (APP_MODE === "remote") void refreshRemote().catch(() => showToast("Your shop book could not load. Check the connection and try again.", "error"));
-  }, [refreshRemote, showToast]);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -202,15 +202,11 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
       window.setTimeout(() => { if (active) setMode("demo"); }, 0);
     }
 
-    if (APP_MODE === "remote" && !demoSession) {
-      void refreshRemote().catch(() => {
-        if (active && modeRef.current === "remote") showToast("Remote book never load. Check your login and network.", "error");
-      });
-    }
     return () => {
       active = false;
     };
-  }, [refreshPendingVoiceNotes, refreshRemote, showToast]);
+  }, [refreshPendingVoiceNotes]);
+
 
   useEffect(() => {
     if (!hydrated || mode !== "demo") return;
@@ -427,7 +423,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     if (mode === "remote") {
       const result = await api<{ token: string; reminder: { message: string } }>("/api/reminders", {
         method: "POST",
-        body: JSON.stringify({ customerId, tone, language, message: "" }),
+        body: JSON.stringify({ customerId, tone, language }),
       });
       await refreshRemote();
       return {
@@ -573,6 +569,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   const value = useMemo<LedgerContextValue>(() => ({
     snapshot,
     hydrated,
+    refreshRemote,
     mode,
     enterDemo,
     leaveDemo,
@@ -597,7 +594,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     resetDemo,
     showToast,
   }), [
-    snapshot, hydrated, mode, isOnline, pendingVoiceNotes, toast, createBook, unlock, enterDemo, leaveDemo,
+    snapshot, hydrated, refreshRemote, mode, isOnline, pendingVoiceNotes, toast, createBook, unlock, enterDemo, leaveDemo,
     updateShop, switchShop, createShop, updateCustomer, addEntry, recordPayment, createReminder, getReceipt, addDispute,
     resolveDispute, dismissAgentRun, runAgent, refreshPendingVoiceNotes, resetDemo, showToast,
   ]);

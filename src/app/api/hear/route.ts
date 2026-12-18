@@ -5,11 +5,13 @@ import { getDb } from "@/db";
 import { customers, shops } from "@/db/schema";
 import { errorResponse, HttpError } from "@/lib/server/errors";
 import { generateGeminiContent } from "@/lib/server/gemini";
+import { transcribeWithSpitch } from "@/lib/server/spitch-transcription";
 import { requireShopId } from "@/lib/server/session";
+import { draftFromTranscript } from "@/lib/transcript-draft";
 import type { Language } from "@/lib/types";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 45;
 
 const customerContextSchema = z.array(z.object({ id: z.string().max(80), displayName: z.string().trim().min(1).max(120) })).max(500);
 const voiceDraftSchema = z.object({
@@ -41,7 +43,6 @@ const responseJsonSchema = {
 export async function POST(request: Request) {
   try {
     const key = process.env.GEMINI_API_KEY?.trim();
-    if (!key) throw new HttpError(503, "Voice AI is not connected yet. Type the entry instead.", "GEMINI_API_KEY_MISSING");
     const form = await request.formData();
     const audio = form.get("audio");
     if (!(audio instanceof File) || audio.size === 0 || audio.size > 8 * 1024 * 1024) {
@@ -71,16 +72,23 @@ export async function POST(request: Request) {
 
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const prompt = `You are a careful shopkeeper's voice-note parser for a Nigerian credit ledger. Today in Africa/Lagos is ${today}. Shop language: ${language}. Existing customers (only match when clearly the same person): ${JSON.stringify(knownCustomers)}. Listen to the attached audio, including Nigerian Pidgin, English, Yoruba, Hausa, Igbo, and code-switching. Return a draft only; never claim that anything was saved or paid. Set intent to debt for goods taken on credit, payment for money received, unclear when uncertain. Put money amounts in naira, never kobo. For a debt, amountNaira is total debt and paymentNaira is null; for a payment, paymentNaira is the amount received and amountNaira is null. Items must describe goods actually spoken; do not invent item prices. Convert common relative due dates to YYYY-MM-DD using the supplied date. Use existingId from the supplied list only for a confident exact match. Keep transcript in the speaker's words. Mark low confidence and add a short question when a key fact is uncertain. For unclear audio, return intent unclear, null amounts and a helpful question.`;
-    const bytes = Buffer.from(await audio.arrayBuffer()).toString("base64");
-    const ai = new GoogleGenAI({ apiKey: key });
-    const response = await generateGeminiContent(ai, {
-      model: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash",
-      contents: [{ role: "user", parts: [{ inlineData: { mimeType, data: bytes } }, { text: prompt }] }],
-      config: { responseMimeType: "application/json", responseJsonSchema, temperature: 0.1 },
-    });
-    const parsed = voiceDraftSchema.safeParse(JSON.parse(response.text || ""));
-    if (!parsed.success) throw new HttpError(502, "I no hear the amount clearly. Type the entry and check it before saving.", "VOICE_PARSE_INVALID");
-    return Response.json(parsed.data);
+    if (key) {
+      try {
+        const bytes = Buffer.from(await audio.arrayBuffer()).toString("base64");
+        const ai = new GoogleGenAI({ apiKey: key });
+        const response = await generateGeminiContent(ai, {
+          model: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash",
+          contents: [{ role: "user", parts: [{ inlineData: { mimeType, data: bytes } }, { text: prompt }] }],
+          config: { responseMimeType: "application/json", responseJsonSchema, temperature: 0.1 },
+        });
+        const parsed = voiceDraftSchema.safeParse(JSON.parse(response.text || ""));
+        if (parsed.success) return Response.json(parsed.data);
+      } catch (error) {
+        if (!process.env.SPITCH_API_KEY?.trim()) throw error;
+      }
+    }
+    const transcript = await transcribeWithSpitch(audio, language);
+    return Response.json(draftFromTranscript(transcript, knownCustomers, language));
   } catch (error) {
     return errorResponse(error);
   }

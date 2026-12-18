@@ -2,55 +2,81 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Icon } from "@/components/icons";
 import { useLedger } from "@/components/ledger-provider";
+import styles from "./landing.module.css";
+
+const examples = [
+  { label: "Say it", heading: "Speak to your book", detail: "“Iya Bisi collect two Indomie and Peak milk, ₦1,800. She go pay Friday.”" },
+  { label: "Check it", heading: "Review the entry", detail: "Iya Bisi · Indomie and Peak milk · ₦1,800. Check the details before saving." },
+  { label: "Remind", heading: "Prepare a kind reminder", detail: "“Hello Iya Bisi, a gentle reminder about the ₦1,800 in your shop book.”" },
+];
 
 export default function LandingPage() {
   const router = useRouter();
   const { enterDemo, leaveDemo } = useLedger();
+  const [example, setExample] = useState(0);
   function tryDemo() {
     enterDemo();
     router.push("/book");
   }
 
-  return <main id="main-content" className="landing-page">
-    <header className="landing-header">
-      <Link href="/" className="landing-brand" aria-label="Gbese Book home"><span>GB</span><strong>Gbese Book</strong></Link>
-      <nav aria-label="Main navigation"><Link href="/unlock" onClick={leaveDemo}>Sign in</Link><Link className="landing-header__open" href="/open" onClick={leaveDemo}>Open your book</Link></nav>
-    </header>
+  return (
+    <main id="main-content" className={styles.page}>
+      <header className={styles.header}>
+        <Link href="/" className={styles.brand} aria-label="Gbese Book home">
+          <span className={styles.mark} aria-hidden="true">
+            <svg viewBox="0 0 36 36"><path d="M9 5h20v26H9z" fill="#fffdf5" stroke="currentColor" strokeWidth="2"/><path d="M14 6v24M17 13h9M17 18h9M17 23h7" fill="none" stroke="#1f3a93" strokeWidth="1.8"/><path d="M6 8h3m-3 6h3m-3 6h3m-3 6h3" stroke="#d9473b" strokeWidth="2"/></svg>
+          </span>
+          <strong>Gbese Book</strong>
+        </Link>
+        <nav aria-label="Main navigation" className={styles.nav}>
+          <a href="#how-it-works" className={styles.howLink}>How it works</a>
+          <Link href="/unlock" onClick={leaveDemo} className={styles.signIn}>Sign in</Link>
+        </nav>
+      </header>
 
-    <section className="landing-hero" aria-labelledby="landing-title">
-      <div className="landing-copy">
-        <p className="landing-kicker"><span /> MADE FOR THE SHOP BOOK</p>
-        <h1 id="landing-title">The book wey<br /> <em>remembers.</em></h1>
-        <p className="landing-deck">Say who collect what. Gbese Book writes it down, keeps every balance clear, and helps you remind them with respect.</p>
-        <div className="landing-actions">
-          <Link className="ink-button" href="/open" onClick={leaveDemo}>Open your book <span aria-hidden="true">↗</span></Link>
-          <button className="landing-demo" type="button" onClick={tryDemo}><span aria-hidden="true">▷</span> Try Mama Tolu&apos;s demo book</button>
+      <section className={styles.hero} aria-labelledby="landing-title">
+        <div className={styles.intro}>
+          <h1 id="landing-title">Talk am.<br />Know who<br />owe you.</h1>
+          <p className={styles.description}>A shop credit book you can speak to. Record what people collect, check their balances and prepare polite reminders.</p>
+          <div className={styles.actions}>
+            <Link href="/open" onClick={leaveDemo} className={styles.primary}>Open your book <Icon name="chevron-right" width={20} height={20} /></Link>
+            <button type="button" className={styles.secondary} onClick={tryDemo}>Try Mama Tolu&apos;s demo book</button>
+          </div>
+          <p className={styles.note}>The demo uses made-up shop records.</p>
         </div>
-        <p className="landing-safety">A sample book opens with made-up customer details. No real messages are sent.</p>
-      </div>
-      <div className="landing-art" aria-label="An exercise book page showing a sample shop debt">
-        <div className="landing-pencil" aria-hidden="true">one book · every balance</div>
-        <article className="landing-notebook">
-          <div className="landing-notebook__head"><span>Mama Tolu&apos;s book</span><span>THIS WEEK</span></div>
-          <div className="landing-notebook__total"><small>Still dey wait</small><strong>₦14,300</strong><span>3 people owe</span></div>
-          <div className="landing-notebook__entry"><span>Iya Bisi</span><strong>₦1,800</strong><small>Indomie + Peak milk</small></div>
-          <div className="landing-notebook__entry"><span>Mama Nkechi</span><strong>₦3,200</strong><small>Soap and provisions</small></div>
-          <div className="landing-notebook__entry"><span>Kunle</span><strong>₦1,800</strong><small>Bread and eggs</small></div>
-          <div className="landing-notebook__stamp">DON PAY</div>
-        </article>
-        <div className="landing-speech" aria-hidden="true"><span>“Iya Bisi collect two Indomie…”</span><i>•••</i></div>
-      </div>
-    </section>
 
-    <section className="landing-how" aria-labelledby="how-title">
-      <div className="landing-how__heading"><p>From notebook to clear record</p><h2 id="how-title">One thumb. Three small steps.</h2></div>
-      <ol>
-        <li><b>01</b><div><strong>Talk it in</strong><p>Say the name, the goods, the amount and when they’ll pay.</p></div></li>
-        <li><b>02</b><div><strong>Check the page</strong><p>Review every detail before it enters your book.</p></div></li>
-        <li><b>03</b><div><strong>Keep it kind</strong><p>See who is late and prepare a polite WhatsApp reminder.</p></div></li>
-      </ol>
-    </section>
-    <footer className="landing-footer"><span>Pidgin · Yorùbá · Hausa · Igbo · English</span><span>Built for the people who keep the market moving.</span><Link href="/open">Start a shop book</Link></footer>
-  </main>;
+        <div className={styles.preview}>
+          <div className={styles.paper}>
+            <div className={styles.paperHeader}><span>Mama Tolu&apos;s book</span><span>Sample page</span></div>
+            <div className={styles.previewBody} aria-live="polite" aria-atomic="true">
+              <span className={styles.previewIcon} aria-hidden="true">
+                <Icon name={example === 0 ? "mic" : example === 1 ? "book" : "send"} width={28} height={28} />
+              </span>
+              <h2>{examples[example].heading}</h2>
+              <p>{examples[example].detail}</p>
+            </div>
+            <div className={styles.entryLine}><span>Iya Bisi</span><strong>₦1,800</strong></div>
+          </div>
+          <div className={styles.steps} aria-label="Explore the sample page">
+            {examples.map((item, index) => (
+              <button key={item.label} type="button" aria-pressed={example === index} onClick={() => setExample(index)}>{item.label}</button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" className={styles.how} aria-labelledby="how-title">
+        <h2 id="how-title">From spoken entry to clear balance</h2>
+        <ol>
+          <li><span>01</span><div><strong>Say or scan</strong><p>Talk through an entry or take a photo of an old page.</p></div></li>
+          <li><span>02</span><div><strong>Check the details</strong><p>Review the name, items and amount before saving.</p></div></li>
+          <li><span>03</span><div><strong>Follow up kindly</strong><p>See who owes you and prepare a WhatsApp reminder.</p></div></li>
+        </ol>
+      </section>
+      <footer className={styles.footer}><span>Pidgin, Yorùbá, Hausa, Igbo and English</span><span>Gbese Book by Team Win</span></footer>
+    </main>
+  );
 }

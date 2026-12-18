@@ -125,7 +125,7 @@ export function VoiceFlow() {
     const customer = snapshot.customers.find((item) => item.id === next.customer.existingId);
     setCustomerPhone(customer?.phone ?? "");
     setAmount(String(next.paymentNaira ?? next.amountNaira ?? ""));
-    setDueDate(next.dueDate ?? lagosDate());
+    setDueDate(next.dueDate ?? "");
     setEntryItems(next.items.map((item) => `${item.qty > 1 ? `${item.qty} ` : ""}${item.name}`).join(" and "));
     setVoiceUrl(audioUrl);
     setStatus("confirm");
@@ -284,6 +284,10 @@ export function VoiceFlow() {
       setError("Choose the customer wey pay from your existing book.");
       return;
     }
+    if (kind === "debt" && !dueDate) {
+      setError("Choose a due date before saving.");
+      return;
+    }
     setStatus("saving");
     setError("");
     try {
@@ -323,7 +327,7 @@ export function VoiceFlow() {
   return (
     <>
       <div className="talk-dock">
-        <button className="talk-button" type="button" onClick={() => { reset(); setOpen(true); }} aria-label="Talk to log a debt or payment">
+          <button className="talk-button" data-guide="talk" type="button" onClick={() => { reset(); setOpen(true); }} aria-label="Talk to log a debt or payment">
           <Icon name="mic" width={34} height={34} />
           <span>Talk am</span>
         </button>

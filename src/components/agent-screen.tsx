@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
 import { useLedger } from "@/components/ledger-provider";
 import { ReminderSheet } from "@/components/reminder-sheet";
+import { SummaryVoiceNote } from "@/components/summary-voice-note";
+import { weeklySummaryText } from "@/lib/guide-language";
 import { buildCustomerLedgers, currentTimeMillis, formatNaira } from "@/lib/domain";
 import { speakText } from "@/lib/speech";
 import type { CustomerLedger } from "@/lib/types";
@@ -22,6 +24,10 @@ export function AgentScreen() {
   const skipped = snapshot.agentRuns.filter((run) => run.decision === "skip" || run.status === "dismissed");
   const peopleOwing = ledgers.filter((ledger) => ledger.balanceKobo > 0).length;
   const totalOwed = ledgers.reduce((sum, ledger) => sum + ledger.balanceKobo, 0);
+  const weekStart = currentTimeMillis() - 7 * 24 * 60 * 60 * 1000;
+  const weeklyPayments = snapshot.payments.filter((payment) => payment.shopId === snapshot.shop.id && new Date(payment.createdAt).getTime() >= weekStart);
+  const weeklyTotal = weeklyPayments.reduce((sum, payment) => sum + payment.amountKobo, 0);
+  const summaryText = weeklySummaryText(snapshot.shop.language, peopleOwing, totalOwed, weeklyPayments.length, weeklyTotal);
 
   async function playWeeklySummary() {
     const weekStart = currentTimeMillis() - 7 * 24 * 60 * 60 * 1000;
@@ -29,9 +35,8 @@ export function AgentScreen() {
     const paidAmount = paidThisWeek.reduce((sum, payment) => sum + payment.amountKobo, 0);
     setWeeklyPaidCount(paidThisWeek.length);
     setWeeklyPaidAmount(paidAmount);
-    const text = `This week, ${peopleOwing} people dey owe you ${formatNaira(totalOwed)}. ${paidThisWeek.length} payments came in, worth ${formatNaira(paidAmount)}. Your book is up to date.`;
     setSpeaking(true);
-    try { await speakText(text, snapshot.shop.language); }
+    try { await speakText(summaryText, snapshot.shop.language); }
     finally { setSpeaking(false); }
   }
 
@@ -61,7 +66,10 @@ export function AgentScreen() {
       </section>
       <section className="weekly-summary" aria-labelledby="weekly-summary-title">
         <div><p className="weekly-summary__eyebrow">YOUR WEEK IN A VOICE NOTE</p><h2 id="weekly-summary-title">The money wey move</h2><p>{peopleOwing} people owe {formatNaira(totalOwed)} now.{weeklyPaidCount === null ? " Tap listen to hear what came in this week." : ` ${weeklyPaidCount} payment${weeklyPaidCount === 1 ? "" : "s"} came in this week, worth ${formatNaira(weeklyPaidAmount ?? 0)}.`}</p></div>
-        <button className="paper-button" type="button" onClick={() => void playWeeklySummary()} disabled={speaking}><Icon name="play" />{speaking ? "I dey read am…" : "Listen to summary"}</button>
+        <div className="weekly-summary__actions">
+          <button className="paper-button" type="button" onClick={() => void playWeeklySummary()} disabled={speaking}><Icon name="play" />{speaking ? "I dey read am…" : "Listen to summary"}</button>
+          <SummaryVoiceNote key={`${snapshot.shop.id}:${summaryText}:${snapshot.shop.language}`} text={summaryText} language={snapshot.shop.language} />
+        </div>
       </section>
       <div className="agent-runbar">
         <p><strong>{drafts.length} reminders ready</strong><span>{skipped.length} people skipped · Nothing sends by itself.</span></p>

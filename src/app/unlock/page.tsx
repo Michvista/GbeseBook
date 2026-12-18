@@ -12,7 +12,7 @@ export default function UnlockPage() {
   const router = useRouter();
   const { unlock, snapshot, mode, enterDemo } = useLedger();
   const [pin, setPin] = useState("");
-  const [phone, setPhone] = useState(snapshot.shop.phone || DEMO_PHONE);
+  const [phone, setPhone] = useState(mode === "remote" ? "" : snapshot.shop.phone || DEMO_PHONE);
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
   const [shake, setShake] = useState(false);
@@ -65,7 +65,7 @@ export default function UnlockPage() {
       <Link href="/" className="back-link"><Icon name="arrow-left" /> Back to cover</Link>
       <section className="pin-card">
         <div className="pin-card__label">WELCOME BACK</div>
-        <h1>{snapshot.shop.ownerName || "Shop owner"}</h1>
+        <h1>{mode === "remote" ? "Sign in to your book" : snapshot.shop.ownerName || "Shop owner"}</h1>
         <p>Put your 4-digit PIN to open the book.</p>
         {mode === "remote" ? (
           <label className="field"><span>Phone number</span><input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" /></label>

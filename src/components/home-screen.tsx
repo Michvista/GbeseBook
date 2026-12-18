@@ -7,7 +7,7 @@ import { Icon } from "@/components/icons";
 import { useLedger } from "@/components/ledger-provider";
 import { OdometerTotal } from "@/components/odometer-total";
 import { VoiceFlow } from "@/components/voice-flow";
-import { buildCustomerLedgers, formatNaira, itemsLabel, outstandingTotal } from "@/lib/domain";
+import { buildCustomerLedgers, formatNaira, friendlyDay, itemsLabel, outstandingTotal } from "@/lib/domain";
 import type { CustomerLedger } from "@/lib/types";
 
 function OverdueCircle() {
@@ -37,7 +37,7 @@ function CustomerRow({ ledger, guide = false }: { ledger: CustomerLedger; guide?
         <div className="ledger-row__due">
           {balanceKobo === 0 ? <span className="paid-note">DON PAY</span> : daysOverdue > 0 ? (
             <span>{daysOverdue} day{daysOverdue === 1 ? "" : "s"} late</span>
-          ) : <span>{ledger.oldestDueDate === new Date().toISOString().slice(0, 10) ? "Due today" : "Never due"}</span>}
+          ) : <span>{ledger.oldestDueDate ? `Due ${friendlyDay(ledger.oldestDueDate)}` : "No due date"}</span>}
           <div className="ledger-row__amount">
             <strong>{formatNaira(balanceKobo)}</strong>
             {daysOverdue > 0 && balanceKobo > 0 ? <OverdueCircle /> : null}
@@ -114,7 +114,7 @@ export function HomeScreen() {
           <small><Icon name="check" width={14} height={14} /> Human approval always on</small>
         </aside>
       </div>
-      <div data-guide="talk"><VoiceFlow /></div>
+      <VoiceFlow />
     </div>
   );
 }

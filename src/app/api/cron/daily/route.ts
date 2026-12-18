@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { agentRuns, shops } from "@/db/schema";
 import { createAgentPlan } from "@/lib/domain";
+import { planWithGemini } from "@/lib/server/ai-agent";
 import { errorResponse, HttpError } from "@/lib/server/errors";
 import { getLedgerSnapshot } from "@/lib/server/ledger";
 
@@ -30,6 +31,7 @@ export async function GET(request: Request) {
     const start = new Date(`${today}T00:00:00+01:00`);
     const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
     let drafted = 0;
+    const started = Date.now();
 
     for (const shop of allShops) {
       const [snapshot, existing] = await Promise.all([
@@ -37,7 +39,10 @@ export async function GET(request: Request) {
         db.select({ customerId: agentRuns.customerId }).from(agentRuns).where(and(eq(agentRuns.shopId, shop.id), gte(agentRuns.createdAt, start), lt(agentRuns.createdAt, end))),
       ]);
       const seenToday = new Set(existing.map((row) => row.customerId));
-      const plan = createAgentPlan(snapshot).filter((run) => !seenToday.has(run.customerId));
+      const baseline = createAgentPlan(snapshot);
+      if (baseline.every((run) => seenToday.has(run.customerId))) continue;
+      const candidates = Date.now() - started < 35_000 ? await planWithGemini(snapshot) : baseline;
+      const plan = candidates.filter((run) => !seenToday.has(run.customerId));
       if (plan.length) {
         await db.insert(agentRuns).values(plan.map((run) => ({
           shopId: shop.id,

@@ -49,7 +49,7 @@ export function BookNav() {
         {nav.map((item) => {
           const active = pathname === item.href;
           return (
-          <Link key={item.href} href={item.href} data-guide={item.href === "/book/shops" ? "shops" : item.href === "/book/scan" ? "scan" : undefined} className={active ? "is-active" : ""} aria-current={active ? "page" : undefined}>
+          <Link key={item.href} href={item.href} data-guide={item.href === "/book/shops" ? "shops" : item.href === "/book/scan" ? "scan" : item.href === "/book/agent" ? "today" : undefined} className={active ? "is-active" : ""} aria-current={active ? "page" : undefined}>
               <Icon name={item.icon} />
               <span>{item.label}</span>
               {item.href === "/book/agent" && snapshot.agentRuns.some((run) => run.status === "draft") ? (

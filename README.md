@@ -37,6 +37,8 @@ The multi shop schema change is in [`drizzle/0001_multishop.sql`](drizzle/0001_m
 
 ## Current implementation status
 
+See [Feature status](FEATURES.md) for the build-document and roadmap checklist, including remaining work and live-service limitations.
+
 - The local demo includes sample ledgers, multiple shop books, customer balances, reminders, receipt pages, dispute drafts, agent reminder drafts, voice-entry practice and notebook-scan practice.
 - Remote voice parsing and handwriting reading return drafts. The shop owner checks every name and amount before anything is saved. YarnGPT speech receives the selected Pidgin, Yorùbá, Hausa, Igbo, or English language.
 - Remote cash and transfer records are supported. The hosted Paystack checkout and signed webhook are implemented, but the configured key is **test mode**: it cannot collect real money. Live collection needs an activated Paystack account, live secret and webhook signing secret, matching live-mode settings, and the public `/api/paystack/webhook` URL configured in Paystack.

@@ -12,8 +12,23 @@ async function openDemoBook(page: import("@playwright/test").Page) {
 test("landing page separates the story, sample demo and new book setup", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /The book wey remembers/ })).toBeVisible();
-  await expect(page.getByText("One thumb. Three small steps.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Talk am/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "From spoken entry to clear balance" })).toBeVisible();
+  await page.getByRole("button", { name: "Check it" }).click();
+  await expect(page.getByRole("heading", { name: "Review the entry" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Check it" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Remind" }).click();
+  await expect(page.getByRole("heading", { name: "Prepare a kind reminder" })).toBeVisible();
+  await page.getByRole("button", { name: "Say it" }).click();
+  await expect(page.getByRole("heading", { name: "Speak to your book" })).toBeVisible();
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  }
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByRole("link", { name: "How it works" }).click();
+  await expect(page).toHaveURL(/#how-it-works$/);
   await page.getByRole("link", { name: "Open your book" }).first().click();
   await expect(page).toHaveURL(/\/open$/);
   await expect(page.getByRole("heading", { name: /GBESE\s+BOOK/ })).toBeVisible();
@@ -39,21 +54,27 @@ test("Tolu starts the walkthrough automatically and follows the next page", asyn
   await page.getByRole("button", { name: /Try .* demo book/ }).click();
   const guide = page.getByRole("dialog", { name: "Your guide" });
   await expect(guide).toBeVisible();
-  await expect(guide).toContainText("Start with the yellow button");
+  await expect(guide).toContainText("Talk to your book");
   await expect(page.getByRole("button", { name: /Need a hand/ })).toHaveCount(0);
-  await guide.getByRole("button", { name: "Show me" }).click();
-  await expect(guide).toContainText("See who still dey owe");
-  await guide.getByRole("button", { name: "Show me" }).click();
+  await guide.getByRole("button", { name: "Next step" }).click();
+  await expect(guide).toContainText("Find a customer");
+  await guide.getByRole("button", { name: "Next step" }).click();
+  await expect(page).toHaveURL(/\/book\/agent$/);
+  await expect(guide).toContainText("Review reminders");
+  await guide.getByRole("button", { name: "Next step" }).click();
   await expect(page).toHaveURL(/\/book\/shops$/);
-  await expect(guide).toContainText("Keep every shop book separate");
-  await guide.getByRole("button", { name: "Show me" }).click();
+  await expect(guide).toContainText("Switch shop books");
+  await guide.getByRole("button", { name: "Next step" }).click();
   await expect(page).toHaveURL(/\/book\/scan$/);
-  await expect(guide).toContainText("Bring an old page inside");
-  await guide.getByRole("button", { name: "All clear" }).click();
+  await expect(guide).toContainText("Read an old page");
+  await guide.getByRole("button", { name: "Finish guide" }).click();
   const reopenGuide = page.getByRole("button", { name: "Open Tolu’s guide" });
   await expect(reopenGuide).toBeVisible();
   await reopenGuide.click();
-  await expect(guide).toContainText("Start with the yellow button");
+  await expect(page).toHaveURL(/\/book$/);
+  await expect(guide).toContainText("Talk to your book");
+  await guide.getByRole("button", { name: "Next step" }).click();
+  await expect(guide).toContainText("Find a customer");
 });
 
 test("shop owner can open a book, switch languages, add a shop and use practice scan", async ({ page }) => {
@@ -137,7 +158,7 @@ test("shop owner can open a customer page and run the reminder planner", async (
   await expect(page.getByRole("heading", { name: "Iya Bisi" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Remind am/ })).toBeVisible();
 
-  await page.getByRole("link", { name: "Today" }).click();
+  await page.getByRole("navigation", { name: "Book pages" }).getByRole("link", { name: /Today/ }).click();
   await page.getByRole("button", { name: /Check who needs a reminder/ }).click();
   await expect(page.locator(".agent-runbar>p strong")).toContainText(/reminders ready/);
   await expect(page.locator(".toast")).toContainText(/reminder.*ready|Nobody needs a reminder/);
@@ -206,4 +227,13 @@ test("shop owner can record a partial payment and hear the weekly summary", asyn
   await page.getByRole("link", { name: "Today" }).click();
   await page.getByRole("button", { name: /Listen to summary/ }).click();
   await expect(page.getByText(/payments? came in this week/)).toBeVisible();
+});
+
+test("weekly voice note can be prepared and downloaded", async ({ page }) => {
+  await page.route("**/api/say", (route) => route.fulfill({ status: 200, contentType: "audio/mpeg", body: Buffer.from("sample audio") }));
+  await openDemoBook(page);
+  await page.getByRole("navigation", { name: "Book pages" }).getByRole("link", { name: /Today/ }).click();
+  await page.getByRole("button", { name: "Prepare voice note" }).click();
+  await expect(page.getByLabel("Weekly summary voice note")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download audio" })).toHaveAttribute("download", "gbese-week.mp3");
 });

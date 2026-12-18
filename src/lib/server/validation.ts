@@ -92,7 +92,6 @@ export const reminderSchema = z.object({
   customerId: idSchema,
   tone: toneSchema,
   language: languageSchema,
-  message: z.string().trim().min(1).max(2_000),
 });
 
 export const disputeSchema = z.object({

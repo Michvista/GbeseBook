@@ -1195,3 +1195,13 @@ button:disabled { cursor: not-allowed; opacity: .58; }
  .association-invite .paper-button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+.weekly-summary__actions, .summary-voice-note, .summary-voice-note__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.weekly-summary__actions { justify-content: flex-end; }
+.summary-voice-note audio { width: min(100%, 260px); }
+.summary-voice-note .inline-error { margin: 0; }
+@media (max-width: 560px) {
+  .weekly-summary__actions, .summary-voice-note, .summary-voice-note__actions { width: 100%; }
+  .weekly-summary__actions { justify-content: stretch; }
+  .summary-voice-note audio { width: 100%; }
+}

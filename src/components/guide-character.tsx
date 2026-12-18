@@ -1,79 +1,110 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useLedger } from "@/components/ledger-provider";
+import { guideWords } from "@/lib/guide-language";
+import styles from "./guide.module.css";
 
-const tips = [
-  { title: "Start with the yellow button", text: "Tap it and say who collect what, how much, and when dem go pay. Check the draft before you save am.", route: "/book", target: "[data-guide='talk']" },
-  { title: "See who still dey owe", text: "The people with unpaid balance dey for this page. Tap any name to check their own book page.", route: "/book", target: "[data-guide='ledger']" },
-  { title: "Keep every shop book separate", text: "Add another kiosk or switch books here. Customers and totals stay inside their own shop book.", route: "/book/shops", target: "[data-guide='shops']" },
-  { title: "Bring an old page inside", text: "Take a clear photo, review every line, then choose which entries to save.", route: "/book/scan", target: "[data-guide='scan']" },
+const steps = [
+  { route: "/book", target: '[data-guide="talk"]' },
+  { route: "/book", target: '[data-guide="ledger"]' },
+  { route: "/book/agent", target: '[data-guide="today"]' },
+  { route: "/book/shops", target: '[data-guide="shops"]' },
+  { route: "/book/scan", target: '[data-guide="scan"]' },
 ];
 
 export function GuideCharacter() {
   const pathname = usePathname();
   const router = useRouter();
+  const { snapshot } = useLedger();
+  const words = guideWords[snapshot.shop.language];
+  const panel = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
-  const [visible, setVisible] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [state, setState] = useState<"hidden" | "open" | "closed">("hidden");
+
   useEffect(() => {
     if (!pathname.startsWith("/book")) return;
-    const alreadyDismissed = sessionStorage.getItem("gbese-guide-dismissed") === "1";
     const timer = window.setTimeout(() => {
-      setDismissed(alreadyDismissed);
-      setVisible(!alreadyDismissed);
+      setState(sessionStorage.getItem("gbese-guide-dismissed") === "1" ? "closed" : "open");
     }, 0);
     return () => window.clearTimeout(timer);
   }, [pathname]);
-  useEffect(() => {
-    if (!visible) return;
-    const tip = tips[step];
-    if (pathname !== tip.route) return;
-    const timer = window.setTimeout(() => {
-      const target = document.querySelector<HTMLElement>(tip.target);
-      target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-      target?.setAttribute("data-guide-spotlight", "true");
-    }, 180);
-    return () => { window.clearTimeout(timer); document.querySelector("[data-guide-spotlight='true']")?.removeAttribute("data-guide-spotlight"); };
-  }, [pathname, step, visible]);
 
-  if (!pathname.startsWith("/book")) return null;
-  if (!visible) return dismissed ? <aside className="guide-buddy guide-buddy--launcher" aria-label="Tolu, your Gbese Book guide">
-    <button className="guide-buddy__launcher" type="button" onClick={() => { setStep(0); setDismissed(false); setVisible(true); }} aria-label="Open Tolu’s guide">
-      <span className="guide-buddy__launcher-character" aria-hidden="true"><Buddy /></span><span>Guide</span>
-    </button>
-  </aside> : null;
-  const tip = tips[step];
-  function advance() {
-    if (step >= tips.length - 1) {
-      sessionStorage.setItem("gbese-guide-dismissed", "1");
-      setVisible(false);
-      setDismissed(true);
-      return;
-    }
-    const next = step + 1;
-    setStep(next);
-    if (pathname !== tips[next].route) router.push(tips[next].route);
-  }
-  function dismiss() {
+  useEffect(() => {
+    if (state !== "open" || !pathname.startsWith("/book")) return;
+    const current = steps[step];
+    if (pathname !== current.route) return;
+    const timer = window.setTimeout(() => {
+      const target = document.querySelector<HTMLElement>(current.target);
+      if (!target) return;
+      target.setAttribute("data-walk-highlight", "true");
+      const rect = target.getBoundingClientRect();
+      const panelBottom = panel.current?.getBoundingClientRect().bottom ?? 0;
+      const fixed = !!target.closest(".book-nav, .talk-dock");
+      if (!fixed && (rect.top < panelBottom + 16 || rect.top > window.innerHeight - 100)) {
+        window.scrollBy({ top: rect.top - panelBottom - 24, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      }
+    }, 200);
+    return () => {
+      window.clearTimeout(timer);
+      document.querySelector('[data-walk-highlight="true"]')?.removeAttribute("data-walk-highlight");
+    };
+  }, [pathname, state, step]);
+
+  if (!pathname.startsWith("/book") || state === "hidden") return null;
+  function close() {
     sessionStorage.setItem("gbese-guide-dismissed", "1");
-    setVisible(false);
-    setDismissed(true);
+    setState("closed");
   }
-  return <aside className="guide-buddy" aria-label="Tolu, your Gbese Book guide">
-    <section className="guide-buddy__note" role="dialog" aria-live="polite" aria-label="Your guide" aria-describedby="guide-step-copy">
-      <div className="guide-buddy__character" aria-hidden="true"><Buddy /></div>
-      <button className="guide-buddy__close" type="button" onClick={dismiss} aria-label="Close guide">×</button>
-      <div className="guide-buddy__copy">
-        <small>MEET TOLU · STEP {step + 1} OF {tips.length}</small>
-        <strong>{tip.title}</strong>
-        <p id="guide-step-copy">{tip.text}</p>
-        <button className="ink-button" type="button" onClick={advance}>{step === tips.length - 1 ? "All clear" : "Show me"}</button>
+  function goTo(index: number) {
+    setStep(index);
+    if (pathname !== steps[index].route) router.push(steps[index].route);
+  }
+  function reopen() {
+    sessionStorage.removeItem("gbese-guide-dismissed");
+    setStep(0);
+    setState("open");
+    if (pathname !== "/book") router.push("/book");
+  }
+  if (state === "closed") return (
+    <button type="button" className={styles.launcher} onClick={reopen} aria-label={snapshot.shop.language === "pcm" || snapshot.shop.language === "en" ? "Open Tolu’s guide" : words.name}>
+      <span aria-hidden="true"><Tolu /></span> {words.guide}
+    </button>
+  );
+  const current = words.steps[step];
+  return (
+    <aside ref={panel} className={styles.panel} role="dialog" aria-label={snapshot.shop.language === "pcm" || snapshot.shop.language === "en" ? "Your guide" : words.name} aria-describedby="walk-copy">
+      <div className={styles.portrait} aria-hidden="true"><Tolu /></div>
+      <div className={styles.content}>
+        <div className={styles.meta}>{words.name} <span>{step + 1} / {steps.length}</span></div>
+        <strong>{current.title}</strong>
+        <p id="walk-copy" aria-live="polite">{current.text}</p>
+        <div className={styles.progress} aria-hidden="true">{words.steps.map((item, index) => <i key={item.title} data-active={index <= step} />)}</div>
+        <div className={styles.actions}>
+          {step > 0 && <button type="button" className={styles.back} onClick={() => goTo(step - 1)}>{words.back}</button>}
+          <button type="button" className={styles.next} onClick={() => step === steps.length - 1 ? close() : goTo(step + 1)}>
+            {step === steps.length - 1 ? words.finish : words.next}
+          </button>
+        </div>
       </div>
-    </section>
-  </aside>;
+      <button className={styles.close} type="button" onClick={close} aria-label={words.close}>×</button>
+    </aside>
+  );
 }
 
-function Buddy() {
-  return <svg viewBox="0 0 70 92"><path d="M23 57 15 71m32-14 9 14" fill="none" stroke="#151515" strokeWidth="6" strokeLinecap="round"/><path d="m24 53-8 7-7-8m38 1 10-8 5-10" fill="none" stroke="#151515" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><path d="m26 51 19 1 4 21H21Z" fill="#1f3a93" stroke="#151515" strokeWidth="3" strokeLinejoin="round"/><path d="m27 70-2 13m17-12 2 12" fill="none" stroke="#151515" strokeWidth="5" strokeLinecap="round"/><path d="m20 84 9 0m10 0 9 0" fill="none" stroke="#151515" strokeWidth="5" strokeLinecap="round"/><path d="M17 25 10 7l19 9h12l18-9-6 22c5 16-3 27-19 27S10 47 17 25Z" fill="#f2b705" stroke="#151515" strokeWidth="3"/><circle cx="26" cy="33" r="3" fill="#151515"/><circle cx="42" cy="33" r="3" fill="#151515"/><path d="M27 43q7 6 14 0" fill="none" stroke="#151515" strokeWidth="3" strokeLinecap="round"/><path d="M31 3q3-5 6 0" fill="none" stroke="#d9473b" strokeWidth="3" strokeLinecap="round"/></svg>;
+function Tolu() {
+  return <svg viewBox="0 0 80 100" fill="none" aria-hidden="true">
+    <path d="M14 94c2-19 10-29 26-29s25 10 27 29" fill="#31539b" stroke="#23211e" strokeWidth="3" strokeLinejoin="round"/>
+    <path d="m27 70 13 13 13-13M40 83v11" stroke="#f5e8c9" strokeWidth="3" strokeLinecap="round"/>
+    <path d="M31 61v10q9 9 18 0V60" fill="#a65e3e" stroke="#23211e" strokeWidth="3"/>
+    <path d="M20 37c-4-22 8-31 23-31 18 0 27 12 22 32l-5 15H24Z" fill="#29211e" stroke="#23211e" strokeWidth="3"/>
+    <path d="M24 35c0-14 7-22 18-22 12 0 19 9 19 23v10c0 14-9 23-20 23S23 59 23 46Z" fill="#b9714c" stroke="#23211e" strokeWidth="3"/>
+    <path d="M23 32q10-2 17-15 7 13 20 16l2-10Q53 6 39 9 24 10 20 24Z" fill="#29211e"/>
+    <path d="M29 39q4-3 8 0m9 0q4-3 8 0" stroke="#33231c" strokeWidth="2" strokeLinecap="round"/>
+    <circle cx="33" cy="43" r="2" fill="#23211e"/><circle cx="50" cy="43" r="2" fill="#23211e"/>
+    <path d="M34 53q7 7 15-1" stroke="#522b20" strokeWidth="2.5" strokeLinecap="round"/>
+    <path d="m48 83 17-4 5 13-18 4Z" fill="#f5e8c9" stroke="#23211e" strokeWidth="2.5"/>
+    <path d="m54 86 9-2m-7 6 9-2" stroke="#31539b" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>;
 }

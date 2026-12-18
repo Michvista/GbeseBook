@@ -101,7 +101,12 @@ export function AssociationScreen() {
     }
   }
 
-  if (!data) return <div className="page-loading"><span /> Opening market group…</div>;
+  if (!data) return error ? <div className="association-page">
+    <h1>Market group could not open</h1>
+    <p className="inline-error" role="alert">{error}</p>
+    <button className="ink-button" type="button" onClick={() => void load()}>Try again</button>
+    <Link className="association-back" href="/book/shops">Back to my shop books</Link>
+  </div> : <div className="page-loading"><span /> Opening market group…</div>;
 
   return <div className="association-page">
     <header className="agent-heading"><div><p>For market groups</p><h1>One circle.<br />Clear shop totals.</h1></div><span className="agent-heading__sun" aria-hidden="true">◎</span></header>

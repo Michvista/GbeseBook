@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Icon } from "@/components/icons";
 import { useLedger } from "@/components/ledger-provider";
@@ -13,13 +13,13 @@ const PRACTICE_IMAGE = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(pr
 function practiceDrafts(): VoiceDraft[] {
   const today = lagosDate();
   return [
-    { intent: "debt", customer: { existingId: "cust_bisi", spokenName: "Iya Bisi" }, items: [{ name: "2 Indomie and Peak milk", qty: 1, priceNaira: null }], amountNaira: 1800, dueDate: addDaysISO(today, 3), language: "pcm", transcript: "Practice scan: Iya Bisi — 2 Indomie + Peak — 1800 — Friday", confidence: "high", question: null },
-    { intent: "debt", customer: { existingId: "cust_emeka", spokenName: "Emeka" }, items: [{ name: "Rice and groundnut oil", qty: 1, priceNaira: null }], amountNaira: 2500, dueDate: addDaysISO(today, 5), language: "en", transcript: "Practice scan: Emeka — rice + oil — 2500 — next Monday", confidence: "high", question: null },
+    { intent: "debt", customer: { existingId: null, spokenName: "Iya Bisi" }, items: [{ name: "2 Indomie and Peak milk", qty: 1, priceNaira: null }], amountNaira: 1800, dueDate: addDaysISO(today, 3), language: "pcm", transcript: "Practice scan: Iya Bisi — 2 Indomie + Peak — 1800 — Friday", confidence: "high", question: null },
+    { intent: "debt", customer: { existingId: null, spokenName: "Emeka" }, items: [{ name: "Rice and groundnut oil", qty: 1, priceNaira: null }], amountNaira: 2500, dueDate: addDaysISO(today, 5), language: "en", transcript: "Practice scan: Emeka — rice + oil — 2500 — next Monday", confidence: "high", question: null },
   ];
 }
 
 export function ScanScreen() {
-  const { addEntry, showToast } = useLedger();
+  const { addEntry, showToast, snapshot } = useLedger();
   const [preview, setPreview] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [drafts, setDrafts] = useState<VoiceDraft[]>([]);
@@ -27,6 +27,9 @@ export function ScanScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [practice, setPractice] = useState(false);
+  useEffect(() => () => {
+    if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview);
+  }, [preview]);
 
   async function scan() {
     if (!file) return;
@@ -69,11 +72,14 @@ export function ScanScreen() {
     setSaving(true);
     setError("");
     try {
-      const valid = drafts.filter((draft) => draft.amountNaira && draft.customer.spokenName.trim());
-      if (!valid.length) throw new Error("Check the name and amount for at least one line.");
-      for (const draft of valid) {
+      if (!drafts.length || drafts.some((draft) => !draft.amountNaira || draft.amountNaira <= 0 || !draft.customer.spokenName.trim())) {
+        throw new Error("Check the name and amount on every line before saving.");
+      }
+      const count = drafts.length;
+      for (const draft of drafts) {
+        const matchingCustomer = snapshot.customers.find((customer) => customer.shopId === snapshot.shop.id && customer.displayName.toLowerCase() === draft.customer.spokenName.trim().toLowerCase());
         await addEntry({
-          customerId: draft.customer.existingId,
+          customerId: draft.customer.existingId ?? matchingCustomer?.id,
           customerName: draft.customer.spokenName,
           items: draft.items.map((item) => ({ name: item.name, qty: item.qty, priceKobo: item.priceNaira === null ? null : nairaToKobo(item.priceNaira) })),
           amountKobo: nairaToKobo(draft.amountNaira!),
@@ -81,8 +87,9 @@ export function ScanScreen() {
           source: "scan",
           transcript: draft.transcript,
         });
+        setDrafts((current) => current.filter((item) => item !== draft));
       }
-      showToast(`${valid.length} line${valid.length === 1 ? "" : "s"} don enter your book.`);
+      showToast(`${count} line${count === 1 ? "" : "s"} don enter your book.`);
       setDrafts([]);
       setPreview(null);
       setPractice(false);

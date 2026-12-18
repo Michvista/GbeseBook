@@ -1,15 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Bowlby_One_SC, Familjen_Grotesk, Fragment_Mono, Shantell_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { LedgerProvider } from "@/components/ledger-provider";
 import { PaperTexture } from "@/components/paper-texture";
 import { ServiceWorker } from "@/components/service-worker";
-import { GuideCharacter } from "@/components/guide-character";
 import "./globals.css";
 
-const display = Bowlby_One_SC({ subsets: ["latin"], variable: "--font-display", display: "swap", weight: "400" });
-const hand = Shantell_Sans({ subsets: ["latin"], variable: "--font-hand", display: "swap", weight: ["400", "500", "600", "700"] });
-const mono = Fragment_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", weight: "400" });
-const ui = Familjen_Grotesk({ subsets: ["latin"], variable: "--font-ui", display: "swap", weight: ["400", "500", "600", "700"] });
+const display = localFont({ src: [{ path: "./fonts/bowlby-one-sc-400.woff2", weight: "400", style: "normal" }], variable: "--font-display", display: "swap" });
+const hand = localFont({
+  src: [
+    { path: "./fonts/shantell-sans-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/shantell-sans-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/shantell-sans-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/shantell-sans-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-hand",
+  display: "swap",
+});
+const mono = localFont({ src: [{ path: "./fonts/fragment-mono-400.woff2", weight: "400", style: "normal" }], variable: "--font-mono", display: "swap" });
+const ui = localFont({
+  src: [
+    { path: "./fonts/familjen-grotesk-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/familjen-grotesk-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/familjen-grotesk-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/familjen-grotesk-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-ui",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: "Gbese Book — Your book remembers", template: "%s | Gbese Book" },
@@ -34,7 +51,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <LedgerProvider>{children}</LedgerProvider>
         <PaperTexture />
         <ServiceWorker />
-        <GuideCharacter />
       </body>
     </html>
   );

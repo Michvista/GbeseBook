@@ -8,6 +8,22 @@ const params: GenerateContentParameters = {
 };
 
 describe("Gemini draft generation", () => {
+  it("tries the fallback when the primary model stops responding", async () => {
+    vi.useFakeTimers();
+    try {
+      const generateContent = vi.fn()
+        .mockImplementationOnce(() => new Promise(() => {}))
+        .mockResolvedValueOnce({ text: '{"ok":true}' });
+      const ai = { models: { generateContent } } as unknown as GoogleGenAI;
+      const result = generateGeminiContent(ai, params);
+      await vi.advanceTimersByTimeAsync(12_000);
+      await expect(result).resolves.toMatchObject({ text: '{"ok":true}' });
+      expect(generateContent).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("falls back to Flash Lite when the configured model is missing or busy", async () => {
     const generateContent = vi.fn()
       .mockRejectedValueOnce(Object.assign(new Error("not available"), { status: 503 }))
