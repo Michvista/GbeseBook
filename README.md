@@ -2,7 +2,7 @@
 
 Your shop's debt notebook, but it listens, remembers, and reminds. Gbese Book is a mobile-first ledger for Nigerian kiosks and market shops. Owners can review debts, record payments, prepare polite WhatsApp reminders, share private receipt links, and keep separate books for multiple shops.
 
-Live demo: [LIVE URL] · Demo video: [X POST URL] · Write-up: [SUBMISSION.md](SUBMISSION.md)
+Live demo: https://gbese-book.onrender.com · Demo video: [X POST URL] · Write-up: [SUBMISSION.md](SUBMISSION.md)
 
 | Talk am | Who owe me | Remind am | DON PAY |
 | --- | --- | --- | --- |
