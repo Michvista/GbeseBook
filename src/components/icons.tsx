@@ -3,11 +3,17 @@ import type { SVGProps } from "react";
 export type IconName =
   | "arrow-left" | "book" | "calendar" | "camera" | "check" | "chevron-right"
   | "copy" | "headphones" | "mic" | "money" | "pause" | "play" | "plus"
-  | "receipt" | "scan" | "send" | "sparkles" | "stop" | "wallet" | "wifi-off" | "x";
+  | "receipt" | "scan" | "send" | "sparkles" | "stop" | "wallet" | "wifi-off" | "x"
+  | "info" | "phone" | "search" | "undo" | "trend";
 
 export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {
   const paths: Record<IconName, React.ReactNode> = {
     "arrow-left": <><path d="m15 18-6-6 6-6"/><path d="M9 12h11"/></>,
+    info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></>,
+    phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>,
+    search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></>,
+    undo: <><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></>,
+    trend: <><path d="M3 17 9 11l4 4 8-8"/><path d="M14 7h7v7"/></>,
     book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 5.5v14A2.5 2.5 0 0 0 6.5 22H20v-5"/></>,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></>,
     camera: <><path d="M14.5 4 16 7h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4l1.5-3z"/><circle cx="12" cy="14" r="3.5"/></>,

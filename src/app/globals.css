@@ -1302,3 +1302,85 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .transfer-details > small { color: #5c574c; font-size: 11px; }
 .dispute-button { gap: 10px; padding: 12px 14px; }
 .dispute-button > span { flex: 1; color: #5c574c; font-size: 12px; }
+
+/* ---- Scan review ---- */
+.scan-results { padding: 0; background: none; border: 0; }
+.scan-draft { display: grid; gap: 10px; margin: 12px 0; padding: 12px 12px 14px 16px; border: 0; border-left: 4px solid var(--color-biro); border-bottom: 1px solid var(--color-rule); background: #fffdf4; }
+.scan-draft.is-unsure { border-left-color: var(--color-danfo); }
+.scan-draft__top { display: flex; align-items: center; justify-content: space-between; }
+.scan-draft__line { color: #625e56; font: 12px var(--font-mono); }
+.scan-draft__remove { min-height: 40px; font-size: 13px; color: var(--color-red); }
+.scan-draft__fields { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px 10px; }
+.scan-draft__fields label:first-child { grid-column: 1 / -1; }
+.scan-draft__fields label span { display: block; margin-bottom: 3px; color: #625e56; font-size: 12px; }
+.scan-draft__fields input { width: 100%; min-height: 46px; padding: 0 10px; border: 1px solid #b9ad92; background: white; color: var(--color-biro); font: 600 18px var(--font-hand); }
+.scan-draft__fields input[type="date"] { font: 14px var(--font-mono); }
+.scan-draft__items { margin: 0; color: #514b40; font-size: 13px; }
+.scan-draft__question { display: flex; gap: 6px; margin: 0; padding: 8px; background: #fff3c4; color: #5a4500; font-size: 13px; line-height: 1.4; }
+.scan-draft__question svg { flex: none; margin-top: 1px; }
+.scan-add-line { width: 100%; margin: 4px 0 12px; border: 1px dashed var(--color-biro); color: var(--color-biro); background: transparent; font-weight: 700; }
+
+/* =====================================================================
+   Design pass v2. Colour has one job each:
+   danfo yellow = talk only · stamp green = money that came in ·
+   margin red = overdue · biro blue = handwriting · ink = decisions.
+   ===================================================================== */
+h1, h2 { text-wrap: balance; }
+
+/* The signature number: signage type, full weight, as wide as the page allows. */
+.home-total .odometer { font: 900 clamp(84px, 25vw, 148px)/.86 var(--font-display); letter-spacing: -.01em; }
+.home-total .odometer__slot { min-width: 0; }
+.double-balance > strong, .receipt-header h1 { font-weight: 900; }
+
+/* Secondary actions are paper with an ink rule, never yellow. */
+.book-app .paper-button,
+.book-app .weekly-summary__actions .paper-button,
+.book-app .summary-voice-note .paper-button { min-height: 52px; padding: 0 16px; border: 2px solid var(--color-ink); background: #fffaf0; color: var(--color-ink); font-weight: 700; }
+.book-app .paper-button:hover:not(:disabled) { background: var(--color-ink); color: var(--color-paper); }
+.book-app .agent-run-button { border: 2px solid var(--color-ink); background: #fffaf0; color: var(--color-ink); box-shadow: 4px 4px 0 var(--color-ink); }
+.book-app .agent-run-button:hover { background: #fff3c4; }
+.book-app .agent-run-button__icon { background: var(--color-ink); color: var(--color-paper); }
+.book-app .scan-capture { border: 2px solid var(--color-ink); background: var(--color-ink); color: var(--color-paper); }
+.book-app .scan-practice { border: 2px solid var(--color-ink); background: #fffaf0; color: var(--color-ink); }
+.book-app .shop-row:hover { background: rgba(169,193,224,.22); }
+
+/* Customer page: Remind is the decision (ink); recording money uses the stamp colour. */
+.customer-actions .paper-button { border: 2px solid var(--color-ink) !important; background: var(--color-ink) !important; color: var(--color-paper) !important; }
+.customer-actions .ink-button { border: 2px solid var(--color-stamp); background: #fffaf0; color: var(--color-stamp); }
+.customer-actions .ink-button:hover:not(:disabled) { background: var(--color-stamp); color: white; }
+.customer-heading .customer-balance-dot { display: none; }
+.payment-all, .payment-all:hover { min-height: 40px; background: none !important; }
+
+/* Headings: condensed signage, tighter rhythm. */
+.agent-heading h1, .customer-heading h1, .scan-heading h1, .shops-page h1, .association-page h1 { font-weight: 900; letter-spacing: -.005em; line-height: .92; }
+.agent-heading__sun { flex: none; }
+.book-app { padding-top: var(--guide-space, 0px); transition: padding-top .2s ease; }
+@media (prefers-reduced-motion: reduce) { .book-app { transition: none; } }
+
+/* ---- Home: label sits above the big number; money-back strip; finder ---- */
+.home-total__heading p { margin: 0 0 6px !important; }
+.collected-strip { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; padding: 10px 12px; border: 2px solid var(--color-stamp); color: var(--color-stamp); background: rgba(30,122,70,.06); transform: rotate(-.4deg); }
+.collected-strip svg { flex: none; }
+.collected-strip p { margin: 0; color: #1d4d32; font-size: 14px; line-height: 1.4; }
+.collected-strip strong { color: var(--color-stamp); font: 900 22px/1 var(--font-display); letter-spacing: .01em; }
+.ledger-tools { display: grid; gap: 8px; margin: 4px 0 6px; }
+.ledger-search { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 12px; border: 1px solid #b9ad92; background: #fffdf4; color: #625e56; }
+.ledger-search:focus-within { border-color: var(--color-biro); outline: 2px solid var(--color-biro); outline-offset: 1px; }
+.ledger-search input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--color-biro); font: 17px var(--font-hand); }
+.ledger-search input:focus { outline: none; }
+.ledger-filter { display: flex; gap: 6px; }
+.ledger-filter button { min-height: 40px; padding: 0 12px; border: 1px solid #b9ad92; background: transparent; color: #3f3a30; font: 600 13px var(--font-ui); cursor: pointer; }
+.ledger-filter button[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-paper); }
+.ledger-none { padding: 18px 4px; color: var(--color-biro); font: 17px var(--font-hand); }
+.customer-contact__actions { display: flex; align-items: center; gap: 4px; }
+.call-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--color-ink); color: var(--color-ink); font-weight: 700; }
+.call-link:hover { background: var(--color-ink); color: var(--color-paper); }
+.customer-contact > .customer-contact__actions { flex-direction: row; order: 2; }
+.customer-contact > div:first-child { order: 1; }
+@media (min-width: 701px) { .home-total .odometer { font-size: clamp(96px, 11vw, 132px); } }
+/* Wide screens: Talk lives in the right-hand gutter, never on top of the page. */
+@media (min-width: 1320px) {
+  .talk-dock { right: calc((100vw - 1080px) / 2 - 118px) !important; bottom: 40px !important; }
+}
+.ledger-tools, .ledger-tools > * { box-sizing: border-box; min-width: 0; max-width: 100%; }
+.ledger-filter { flex-wrap: wrap; }

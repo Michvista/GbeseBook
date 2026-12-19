@@ -28,3 +28,4 @@
   .content p { font-size: 14px; }
 }
 @media (min-width: 701px) { .launcher { bottom: 18px; } }
+@media (min-width: 1320px) { .launcher { right: auto; left: 14px; } }

@@ -167,6 +167,14 @@ export function outstandingTotal(snapshot: LedgerSnapshot): number {
   return buildCustomerLedgers(snapshot).reduce((sum, ledger) => sum + ledger.balanceKobo, 0);
 }
 
+/** Money that came back into the active shop's book in the last `days` days. */
+export function collectedRecently(snapshot: LedgerSnapshot, days = 7, now = new Date()): { kobo: number; customers: number } {
+  const shopCustomers = new Set(snapshot.customers.filter((customer) => customer.shopId === snapshot.shop.id).map((customer) => customer.id));
+  const since = now.getTime() - days * 24 * 60 * 60 * 1000;
+  const recent = snapshot.payments.filter((payment) => shopCustomers.has(payment.customerId) && new Date(payment.createdAt).getTime() >= since && new Date(payment.createdAt).getTime() <= now.getTime());
+  return { kobo: recent.reduce((sum, payment) => sum + payment.amountKobo, 0), customers: new Set(recent.map((payment) => payment.customerId)).size };
+}
+
 export function normaliseNigerianPhone(input: string): string | null {
   const digits = input.replace(/\D/g, "");
   if (/^0[789][01]\d{8}$/.test(digits)) return `234${digits.slice(1)}`;

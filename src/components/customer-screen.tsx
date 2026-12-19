@@ -62,7 +62,10 @@ export function CustomerScreen({ customerId }: { customerId: string }) {
 
       <section className="customer-contact">
         <div><span>WhatsApp</span><strong>{customer.phone || "No number yet"}</strong></div>
-        <button className="text-button" type="button" onClick={() => setEditingPhone((current) => !current)}>{editingPhone ? "Cancel" : "Change"}</button>
+        <div className="customer-contact__actions">
+          {customer.phone && !editingPhone ? <a className="call-link" href={`tel:${customer.phone.replace(/\s/g, "")}`} aria-label={`Call ${customer.displayName}`}><Icon name="phone" width={18} height={18} /> Call</a> : null}
+          <button className="text-button" type="button" onClick={() => setEditingPhone((current) => !current)}>{editingPhone ? "Cancel" : "Change"}</button>
+        </div>
         {editingPhone ? <form onSubmit={(event) => { event.preventDefault(); void savePhone(); }}><label htmlFor="customer-phone">Nigerian WhatsApp number</label><div><input id="customer-phone" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="0803 123 4567" /><button type="submit" aria-label="Save phone number"><Icon name="check" /></button></div></form> : null}
       </section>
 

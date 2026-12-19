@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
 import { useLedger } from "@/components/ledger-provider";
 import { OdometerTotal } from "@/components/odometer-total";
 import { VoiceFlow } from "@/components/voice-flow";
-import { buildCustomerLedgers, formatNaira, friendlyDay, itemsLabel, outstandingTotal } from "@/lib/domain";
+import { buildCustomerLedgers, collectedRecently, formatNaira, friendlyDay, itemsLabel, outstandingTotal } from "@/lib/domain";
 import type { CustomerLedger } from "@/lib/types";
 
 function OverdueCircle() {
@@ -56,6 +56,18 @@ export function HomeScreen() {
   const overdueCount = ledgers.filter((ledger) => ledger.balanceKobo > 0 && ledger.daysOverdue > 0).length;
   const agentDrafts = snapshot.agentRuns.filter((run) => run.status === "draft");
   const openDisputes = snapshot.disputes.filter((dispute) => dispute.status === "open");
+  const collected = collectedRecently(snapshot);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"all" | "late" | "paid">("all");
+  const lateCount = ledgers.filter((ledger) => ledger.balanceKobo > 0 && ledger.daysOverdue > 0).length;
+  const paidCount = ledgers.filter((ledger) => ledger.balanceKobo === 0).length;
+  const needle = query.trim().toLowerCase();
+  const visible = ledgers.filter((ledger) => {
+    if (filter === "late" && !(ledger.balanceKobo > 0 && ledger.daysOverdue > 0)) return false;
+    if (filter === "paid" && ledger.balanceKobo !== 0) return false;
+    if (!needle) return true;
+    return ledger.customer.displayName.toLowerCase().includes(needle) || ledger.entries.some((entry) => itemsLabel(entry).toLowerCase().includes(needle));
+  });
 
   if (!hydrated) return <div className="page-loading"><span /> Opening your book…</div>;
 
@@ -77,6 +89,15 @@ export function HomeScreen() {
         </div>
       </section>
 
+      <section className="collected-strip" aria-label="Money collected this week">
+        <Icon name="trend" width={20} height={20} />
+        {collected.kobo ? (
+          <p><strong>{formatNaira(collected.kobo)}</strong> don come back this week from {collected.customers} {collected.customers === 1 ? "person" : "people"}.</p>
+        ) : (
+          <p>No payment this week yet. Today&apos;s reminders fit change am.</p>
+        )}
+      </section>
+
       {openDisputes.length ? (
         <Link className="dispute-banner" href={`/book/customer/${openDisputes[0].customerId}`}>
           <span>“This no correct”</span>
@@ -91,10 +112,28 @@ export function HomeScreen() {
             <h2 id="who-owe-title">Who owe me</h2>
             <span>Most overdue first</span>
           </div>
+          {ledgers.length > 3 ? (
+            <div className="ledger-tools">
+              <label className="ledger-search">
+                <Icon name="search" width={18} height={18} />
+                <span className="sr-only">Find a customer</span>
+                <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find name or item" />
+              </label>
+              <div className="ledger-filter" role="group" aria-label="Show customers">
+                {([["all", `All ${ledgers.length}`], ["late", `Late ${lateCount}`], ["paid", `Paid ${paidCount}`]] as const).map(([value, label]) => (
+                  <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           {ledgers.length ? (
-            <motion.ul className="ledger-list" layout>
-              {ledgers.map((ledger, index) => <CustomerRow key={ledger.customer.id} ledger={ledger} guide={index === 0} />)}
-            </motion.ul>
+            visible.length ? (
+              <motion.ul className="ledger-list" layout>
+                {visible.map((ledger, index) => <CustomerRow key={ledger.customer.id} ledger={ledger} guide={index === 0 && filter === "all" && !needle} />)}
+              </motion.ul>
+            ) : (
+              <p className="ledger-none" role="status">Nobody match &ldquo;{query || filter}&rdquo;. <button type="button" className="text-button" onClick={() => { setQuery(""); setFilter("all"); }}>Show everybody</button></p>
+            )
           ) : (
             <div className="empty-ledger">
               <p>Your book dey empty.</p>

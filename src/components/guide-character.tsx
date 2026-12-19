@@ -31,6 +31,33 @@ export function GuideCharacter() {
     return () => window.clearTimeout(timer);
   }, [pathname]);
 
+  // Reserve room for the open panel so it pushes the page down instead of
+  // covering the header and the big total.
+  const panelShowing = state === "open" && pathname === steps[step].route;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!panelShowing || !panel.current) {
+      root.style.removeProperty("--guide-space");
+      return;
+    }
+    const element = panel.current;
+    const measure = () => {
+      if (window.innerWidth > 700) {
+        root.style.removeProperty("--guide-space");
+        return;
+      }
+      const header = document.querySelector(".book-header")?.getBoundingClientRect().bottom ?? 0;
+      root.style.setProperty("--guide-space", `${Math.max(0, element.getBoundingClientRect().bottom - header + 8)}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--guide-space");
+    };
+  }, [panelShowing, step]);
+
   useEffect(() => {
     if (state !== "open" || !pathname.startsWith("/book")) return;
     const current = steps[step];
