@@ -14,3 +14,4 @@ test-results/
 .npm-cache/
 .codex-debug.mjs
 .DS_Store
+submission/*.mp4

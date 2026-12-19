@@ -1,6 +1,6 @@
 export function PaperTexture() {
   return (
-    <svg className="paper-texture" aria-hidden="true">
+    <svg className="paper-grain" aria-hidden="true">
       <filter id="paper-noise">
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
         <feColorMatrix type="saturate" values="0" />

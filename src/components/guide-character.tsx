@@ -31,6 +31,33 @@ export function GuideCharacter() {
     return () => window.clearTimeout(timer);
   }, [pathname]);
 
+  // Reserve room for the open panel so it pushes the page down instead of
+  // covering the header and the big total.
+  const panelShowing = state === "open" && pathname === steps[step].route;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!panelShowing || !panel.current) {
+      root.style.removeProperty("--guide-space");
+      return;
+    }
+    const element = panel.current;
+    const measure = () => {
+      if (window.innerWidth > 700) {
+        root.style.removeProperty("--guide-space");
+        return;
+      }
+      const header = document.querySelector(".book-header")?.getBoundingClientRect().bottom ?? 0;
+      root.style.setProperty("--guide-space", `${Math.max(0, element.getBoundingClientRect().bottom - header + 8)}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--guide-space");
+    };
+  }, [panelShowing, step]);
+
   useEffect(() => {
     if (state !== "open" || !pathname.startsWith("/book")) return;
     const current = steps[step];
@@ -63,11 +90,17 @@ export function GuideCharacter() {
   }
   function reopen() {
     sessionStorage.removeItem("gbese-guide-dismissed");
+    if (state === "open") {
+      router.push(steps[step].route);
+      return;
+    }
     setStep(0);
     setState("open");
     if (pathname !== "/book") router.push("/book");
   }
-  if (state === "closed") return (
+  // Off the page the current step points at (a customer page, say), fold the
+  // guide into its launcher so it never sits over content it is not about.
+  if (state === "closed" || pathname !== steps[step].route) return (
     <button type="button" className={styles.launcher} onClick={reopen} aria-label={snapshot.shop.language === "pcm" || snapshot.shop.language === "en" ? "Open Tolu’s guide" : words.name}>
       <span aria-hidden="true"><Tolu /></span> {words.guide}
     </button>

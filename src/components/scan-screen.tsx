@@ -15,7 +15,12 @@ function practiceDrafts(): VoiceDraft[] {
   return [
     { intent: "debt", customer: { existingId: null, spokenName: "Iya Bisi" }, items: [{ name: "2 Indomie and Peak milk", qty: 1, priceNaira: null }], amountNaira: 1800, dueDate: addDaysISO(today, 3), language: "pcm", transcript: "Practice scan: Iya Bisi — 2 Indomie + Peak — 1800 — Friday", confidence: "high", question: null },
     { intent: "debt", customer: { existingId: null, spokenName: "Emeka" }, items: [{ name: "Rice and groundnut oil", qty: 1, priceNaira: null }], amountNaira: 2500, dueDate: addDaysISO(today, 5), language: "en", transcript: "Practice scan: Emeka — rice + oil — 2500 — next Monday", confidence: "high", question: null },
+    { intent: "debt", customer: { existingId: null, spokenName: "Mama Nkechi" }, items: [{ name: "Soap", qty: 1, priceNaira: null }], amountNaira: 1200, dueDate: addDaysISO(today, 7), language: "pcm", transcript: "Practice scan: Mama Nkechi — soap — 1200", confidence: "low", question: "No pay day on this line. I set it to one week from today. Change am if e no correct." },
   ];
+}
+
+function blankDraft(): VoiceDraft {
+  return { intent: "debt", customer: { existingId: null, spokenName: "" }, items: [{ name: "Added by hand", qty: 1, priceNaira: null }], amountNaira: null, dueDate: addDaysISO(lagosDate(), 7), language: "pcm", transcript: "Added by hand from a scanned page", confidence: "high", question: null };
 }
 
 export function ScanScreen() {
@@ -57,13 +62,23 @@ export function ScanScreen() {
     setError("");
   }
 
-  function updateDraft(index: number, patch: { name?: string; amount?: string }) {
+  function removeDraft(index: number) {
+    setDrafts((current) => current.filter((_, draftIndex) => draftIndex !== index));
+  }
+
+  function addLineByHand() {
+    setDrafts((current) => [...current, blankDraft()]);
+    setError("");
+  }
+
+  function updateDraft(index: number, patch: { name?: string; amount?: string; dueDate?: string }) {
     setDrafts((current) => current.map((draft, draftIndex) => {
       if (draftIndex !== index) return draft;
       return {
         ...draft,
         customer: patch.name === undefined ? draft.customer : { ...draft.customer, spokenName: patch.name, existingId: null },
         amountNaira: patch.amount === undefined ? draft.amountNaira : Number(patch.amount.replace(/[^\d.]/g, "")) || null,
+        dueDate: patch.dueDate === undefined ? draft.dueDate : patch.dueDate || null,
       };
     }));
   }
@@ -114,9 +129,28 @@ export function ScanScreen() {
       </div>
       {file ? <button className="ink-button ink-button--full scan-read" type="button" onClick={() => void scan()} disabled={scanning}>{scanning ? "Reading the handwriting…" : "Read this page"}<Icon name="scan" /></button> : null}
       {practice ? <p className="demo-disclosure">Practice scan uses known sample lines—no AI call and no claim say your handwriting don scan.</p> : null}
-      {error ? <div className="inline-error" role="alert">{error}<br />You can still add each line by hand.</div> : null}
+      {error ? <div className="inline-error" role="alert">{error}</div> : null}
 
-      {drafts.length ? <section className="scan-results"><div className="section-heading"><h2>Check the {drafts.length} lines</h2><span>Tap any field to fix am</span></div>{drafts.map((draft, index) => <article className="scan-draft" key={`${draft.customer.spokenName}-${index}`}><span className="scan-draft__line">Line {index + 1}</span><label><span>Name</span><input value={draft.customer.spokenName} onChange={(event) => updateDraft(index, { name: event.target.value })} /></label><label><span>Amount (₦)</span><input value={draft.amountNaira ?? ""} onChange={(event) => updateDraft(index, { amount: event.target.value })} inputMode="decimal" /></label><p>{draft.items.map((item) => item.name).join(" and ")}</p><small>Due {draft.dueDate}</small></article>)}<button className="ink-button ink-button--full" type="button" onClick={() => void saveAll()} disabled={saving}>{saving ? "I dey copy am…" : "Copy all into my book"}<Icon name="check" /></button></section> : null}
+      {drafts.length ? (
+        <section className="scan-results" aria-label="Lines read from the page">
+          <div className="section-heading"><h2>Check {drafts.length === 1 ? "the line" : `the ${drafts.length} lines`}</h2><span>Fix anything wey no correct</span></div>
+          {drafts.map((draft, index) => (
+            <article className={`scan-draft ${draft.confidence === "low" ? "is-unsure" : ""}`} key={index}>
+              <div className="scan-draft__top"><span className="scan-draft__line">Line {index + 1}</span><button type="button" className="text-button scan-draft__remove" onClick={() => removeDraft(index)} aria-label={`Remove line ${index + 1}`}><Icon name="x" width={16} height={16} /> Remove</button></div>
+              <div className="scan-draft__fields">
+                <label><span>Name</span><input value={draft.customer.spokenName} onChange={(event) => updateDraft(index, { name: event.target.value })} placeholder="Customer name" /></label>
+                <label><span>Amount (₦)</span><input value={draft.amountNaira ?? ""} onChange={(event) => updateDraft(index, { amount: event.target.value })} inputMode="decimal" placeholder="0" /></label>
+                <label><span>Pay day</span><input type="date" value={draft.dueDate ?? ""} onChange={(event) => updateDraft(index, { dueDate: event.target.value })} /></label>
+              </div>
+              <p className="scan-draft__items">{draft.items.map((item) => item.name).join(" and ")}</p>
+              {draft.question ? <p className="scan-draft__question"><Icon name="info" width={16} height={16} /> {draft.question}</p> : null}
+            </article>
+          ))}
+          <button className="paper-button scan-add-line" type="button" onClick={addLineByHand}><Icon name="plus" width={18} height={18} /> Add a line by hand</button>
+          <button className="ink-button ink-button--full" type="button" onClick={() => void saveAll()} disabled={saving}>{saving ? "Saving the lines…" : `Save ${drafts.length === 1 ? "this line" : `all ${drafts.length} lines`} to my book`}<Icon name="check" /></button>
+        </section>
+      ) : null}
+      {error && !drafts.length ? <button className="paper-button scan-add-line" type="button" onClick={addLineByHand}><Icon name="plus" width={18} height={18} /> Add the lines by hand</button> : null}
       <aside className="scan-privacy"><strong>Your page stays yours.</strong><p>Only the photo you choose is sent for reading. Every line stays a draft until you check and save it.</p></aside>
     </div>
   );

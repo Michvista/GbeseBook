@@ -8,7 +8,7 @@ import { formatNaira, friendlyDay, itemsLabel, makeReminderMessage, reminderCool
 import type { CustomerLedger, Language, Tone } from "@/lib/types";
 
 export function ReminderSheet({ ledger, open, onClose }: { ledger: CustomerLedger; open: boolean; onClose: () => void }) {
-  const { snapshot, createReminder } = useLedger();
+  const { snapshot, createReminder, showToast } = useLedger();
   const [tone, setTone] = useState<Tone>("soft");
   const [language, setLanguage] = useState<Language>(ledger.customer.language);
   const [lateApproved, setLateApproved] = useState(false);
@@ -24,7 +24,7 @@ export function ReminderSheet({ ledger, open, onClose }: { ledger: CustomerLedge
     items: latestEntry ? itemsLabel(latestEntry) : "your items",
     day: latestEntry ? friendlyDay(latestEntry.createdAt.slice(0, 10)) : "recently",
     balance: formatNaira(ledger.balanceKobo),
-    link: "/r/your-receipt",
+    link: `${typeof window === "undefined" ? "" : window.location.origin}/r/…`,
   }), [language, latestEntry, ledger.balanceKobo, ledger.customer.displayName, snapshot.shop.shopName, tone]);
 
   async function send() {
@@ -33,6 +33,14 @@ export function ReminderSheet({ ledger, open, onClose }: { ledger: CustomerLedge
     try {
       const result = await createReminder(ledger.customer.id, tone, language);
       window.location.assign(result.whatsappUrl);
+      // On phones WhatsApp opens as another app and this page stays open behind
+      // it. Close the sheet so the owner is not stuck on a spinner when she
+      // comes back, and say plainly that sending is still her step.
+      window.setTimeout(() => {
+        setSending(false);
+        showToast("WhatsApp don open with the message. Press Send there; we no go claim say e deliver.");
+        onClose();
+      }, 1200);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "WhatsApp never open. Try again.");
       setSending(false);
@@ -52,7 +60,7 @@ export function ReminderSheet({ ledger, open, onClose }: { ledger: CustomerLedge
         <div className="message-preview">
           <span>Message preview</span>
           <p>{preview}</p>
-          <small>Greet first. Name the items. No threat. Thank them last.</small>
+          <small>Greet first. Name the items. No threat. Thank them last. The private receipt link is made when you open WhatsApp.</small>
         </div>
         {!cooldown.allowed ? <div className="cooldown-note"><Icon name="calendar" /><p><strong>No need to chase am again yet.</strong>{cooldown.label}. One reminder every 3 days.</p></div> : null}
         {late ? <label className="late-note"><input type="checkbox" checked={lateApproved} onChange={(event) => setLateApproved(event.target.checked)} /><span><strong>E don late for Lagos.</strong>Send am tomorrow morning if e fit wait. Tick here to open WhatsApp now anyway.</span></label> : null}

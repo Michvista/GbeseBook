@@ -88,3 +88,28 @@ describe("dignified reminders", () => {
     expect(message).not.toMatch(/\{\w+\}/);
   });
 });
+
+describe("outstandingTotal", () => {
+  it("matches the active shop's customer list, not every shop in the snapshot", async () => {
+    const { buildCustomerLedgers, outstandingTotal } = await import("@/lib/domain");
+    const { seedLedger } = await import("@/lib/demo");
+    const snapshot = seedLedger();
+    const listTotal = buildCustomerLedgers(snapshot).reduce((sum, ledger) => sum + ledger.balanceKobo, 0);
+    expect(outstandingTotal(snapshot)).toBe(listTotal);
+    expect(snapshot.entries.some((entry) => !snapshot.customers.find((customer) => customer.id === entry.customerId && customer.shopId === snapshot.shop.id))).toBe(true);
+  });
+});
+
+describe("collectedRecently", () => {
+  it("counts only this shop's payments inside the window", async () => {
+    const { collectedRecently } = await import("@/lib/domain");
+    const { seedLedger } = await import("@/lib/demo");
+    const snapshot = seedLedger();
+    const all = collectedRecently(snapshot, 10_000);
+    const none = collectedRecently(snapshot, 7, new Date("2000-01-01"));
+    expect(all.kobo).toBeGreaterThan(0);
+    expect(none.kobo).toBe(0);
+    const ids = new Set(snapshot.customers.filter((c) => c.shopId === snapshot.shop.id).map((c) => c.id));
+    expect(all.kobo).toBe(snapshot.payments.filter((p) => ids.has(p.customerId) && new Date(p.createdAt) <= new Date()).reduce((s, p) => s + p.amountKobo, 0));
+  });
+});

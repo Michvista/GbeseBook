@@ -44,7 +44,7 @@ export function CustomerScreen({ customerId }: { customerId: string }) {
     <div className="customer-page">
       <Link href="/book" className="back-link"><Icon name="arrow-left" /> Who owe me</Link>
       <header className="customer-heading">
-        <div><p>Customer page</p><h1>{customer.displayName}</h1><span>Since {friendlyDay(customer.createdAt.slice(0, 10))}</span></div>
+        <div><p>Customer page</p><h1>{customer.displayName}</h1><span>In the book since {friendlyDay(customer.createdAt.slice(0, 10)).replace(/^on /, "")}</span></div>
         <span className={`customer-balance-dot ${ledger.balanceKobo ? "is-open" : "is-paid"}`} aria-label={ledger.balanceKobo ? "Open balance" : "Paid"} />
       </header>
 
@@ -62,7 +62,10 @@ export function CustomerScreen({ customerId }: { customerId: string }) {
 
       <section className="customer-contact">
         <div><span>WhatsApp</span><strong>{customer.phone || "No number yet"}</strong></div>
-        <button className="text-button" type="button" onClick={() => setEditingPhone((current) => !current)}>{editingPhone ? "Cancel" : "Change"}</button>
+        <div className="customer-contact__actions">
+          {customer.phone && !editingPhone ? <a className="call-link" href={`tel:${customer.phone.replace(/\s/g, "")}`} aria-label={`Call ${customer.displayName}`}><Icon name="phone" width={18} height={18} /> Call</a> : null}
+          <button className="text-button" type="button" onClick={() => setEditingPhone((current) => !current)}>{editingPhone ? "Cancel" : "Change"}</button>
+        </div>
         {editingPhone ? <form onSubmit={(event) => { event.preventDefault(); void savePhone(); }}><label htmlFor="customer-phone">Nigerian WhatsApp number</label><div><input id="customer-phone" type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="0803 123 4567" /><button type="submit" aria-label="Save phone number"><Icon name="check" /></button></div></form> : null}
       </section>
 
@@ -78,7 +81,7 @@ export function CustomerScreen({ customerId }: { customerId: string }) {
         )) : <div className="empty-ledger"><p>Nothing dey this page yet.</p></div>}
       </section>
 
-      <section className="double-balance"><span>Balance</span><strong>{formatNaira(ledger.balanceKobo)}</strong></section>
+      <section className={`double-balance ${ledger.balanceKobo ? "" : "is-clear"}`}><span>{ledger.balanceKobo ? "Balance wey remain" : "Page clear"}</span><strong>{ledger.balanceKobo ? formatNaira(ledger.balanceKobo) : <span className="mini-stamp">DON PAY</span>}</strong></section>
       <div className="customer-actions">
         <button className="paper-button" data-guide="remind" type="button" onClick={() => setReminding(true)} disabled={!ledger.balanceKobo}><Icon name="send" /> Remind am</button>
         <button className="ink-button" type="button" onClick={() => setPaying(true)} disabled={!ledger.balanceKobo}><Icon name="money" /> E don pay</button>
@@ -87,7 +90,7 @@ export function CustomerScreen({ customerId }: { customerId: string }) {
       {ledger.reminders.length ? <section className="reminder-history"><h2>Reminder history</h2>{ledger.reminders.map((reminder) => <div key={reminder.id}><span>{new Date(reminder.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "short" })}</span><p>{reminder.tone} tone · {reminder.language.toUpperCase()} · WhatsApp draft opened</p></div>)}</section> : null}
 
       {reminding ? <ReminderSheet ledger={ledger} open onClose={() => setReminding(false)} /> : null}
-      {paying ? <PaymentSheet key={ledger.balanceKobo} ledger={ledger} open onClose={() => setPaying(false)} /> : null}
+      {paying ? <PaymentSheet ledger={ledger} open onClose={() => setPaying(false)} /> : null}
     </div>
   );
 }

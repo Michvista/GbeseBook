@@ -2,6 +2,16 @@
 
 Your shop's debt notebook, but it listens, remembers, and reminds. Gbese Book is a mobile-first ledger for Nigerian kiosks and market shops. Owners can review debts, record payments, prepare polite WhatsApp reminders, share private receipt links, and keep separate books for multiple shops.
 
+Live demo: [LIVE URL] · Demo video: [X POST URL] · Write-up: [SUBMISSION.md](SUBMISSION.md)
+
+| Talk am | Who owe me | Remind am | DON PAY |
+| --- | --- | --- | --- |
+| ![Landing page with the notebook preview](docs/screenshots/01-landing.png) | ![Home: total owed, late customers circled](docs/screenshots/02-who-owe-me.png) | ![Reminder preview in three tones](docs/screenshots/03-reminder.png) | ![Payment stamp](docs/screenshots/04-don-pay-stamp.png) |
+
+| Customer receipt | Gbese Agent | Scan the old book |
+| --- | --- | --- |
+| ![Public receipt marked paid](docs/screenshots/05-receipt.png) | ![Agent drafts with reasons](docs/screenshots/06-gbese-agent.png) | ![Scan review with editable lines](docs/screenshots/07-scan-review.png) |
+
 ## Run the demo
 
 ```bash
@@ -80,4 +90,4 @@ npm run test:remote-association
 
 ## Credits
 
-Next.js, React, TypeScript, Tailwind CSS, Motion, Drizzle ORM, PostgreSQL, Google Gemini, Spitch or YarnGPT (depending on server configuration), and Google Fonts (Big Shoulders, Shantell Sans, Fragment Mono, Familjen Grotesk). The installed UI guidance skills are `frontend-design`, `vercel-react-best-practices`, and `web-design-guidelines`.
+Next.js, React, TypeScript, Tailwind CSS, Motion, Drizzle ORM, PostgreSQL, Zod, iron-session, bcryptjs, nanoid, Google Gemini, Spitch or YarnGPT (depending on server configuration), Paystack (test mode) and Vercel. Fonts: Big Shoulders Display, Shantell Sans, Fragment Mono and Familjen Grotesk under the SIL Open Font License, taken from Fontsource with the latin and latin-ext subsets merged so the naira sign and Yorùbá tone marks render in each face. Testing: Vitest and Playwright. The installed UI guidance skills are `frontend-design`, `vercel-react-best-practices`, `react-best-practices` and `web-design-guidelines`. AI tools: Claude Code helped with UI fixes, testing and the write-up.

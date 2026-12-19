@@ -161,9 +161,18 @@ export function buildCustomerLedgers(
 }
 
 export function outstandingTotal(snapshot: LedgerSnapshot): number {
-  const debt = snapshot.entries.reduce((sum, entry) => sum + entry.amountKobo, 0);
-  const paid = snapshot.payments.reduce((sum, payment) => sum + payment.amountKobo, 0);
-  return Math.max(0, debt - paid);
+  // Sum per-customer balances for the active shop only, so the headline total
+  // always matches the list below it and one customer's overpayment never
+  // hides another customer's debt.
+  return buildCustomerLedgers(snapshot).reduce((sum, ledger) => sum + ledger.balanceKobo, 0);
+}
+
+/** Money that came back into the active shop's book in the last `days` days. */
+export function collectedRecently(snapshot: LedgerSnapshot, days = 7, now = new Date()): { kobo: number; customers: number } {
+  const shopCustomers = new Set(snapshot.customers.filter((customer) => customer.shopId === snapshot.shop.id).map((customer) => customer.id));
+  const since = now.getTime() - days * 24 * 60 * 60 * 1000;
+  const recent = snapshot.payments.filter((payment) => shopCustomers.has(payment.customerId) && new Date(payment.createdAt).getTime() >= since && new Date(payment.createdAt).getTime() <= now.getTime());
+  return { kobo: recent.reduce((sum, payment) => sum + payment.amountKobo, 0), customers: new Set(recent.map((payment) => payment.customerId)).size };
 }
 
 export function normaliseNigerianPhone(input: string): string | null {
@@ -238,7 +247,8 @@ export function greetingForLagos(now = new Date()): Record<Language, string> {
       hourCycle: "h23",
     }).format(now),
   );
-  const period = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  // Before 5am the customer is still in last night, so keep the evening greeting.
+  const period = hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 17 ? "afternoon" : "evening";
   return {
     en: `Good ${period},`,
     pcm: period === "morning" ? "Good morning," : period === "afternoon" ? "Good afternoon," : "Good evening,",

@@ -104,9 +104,9 @@ test("shop owner can open a book, switch languages, add a shop and use practice 
   const practiceButton = page.getByRole("button", { name: /Try a sample page/ });
   await practiceButton.scrollIntoViewIfNeeded();
   await practiceButton.click();
-  await expect(page.getByRole("heading", { name: "Check the 2 lines" })).toBeVisible();
-  await page.getByRole("button", { name: /Copy all into my book/ }).click();
-  await expect(page.getByText(/2 lines don enter your book/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Check the 3 lines" })).toBeVisible();
+  await page.getByRole("button", { name: /Save all 3 lines to my book/ }).click();
+  await expect(page.getByText(/3 lines don enter your book/)).toBeVisible();
   await expect(page.locator(".toast")).toBeVisible();
 
 

@@ -38,10 +38,11 @@ export async function POST(request: Request) {
       if (!shop) throw new HttpError(401, "Sign in to read a page.", "INVALID_SESSION");
       language = shop.language;
     }
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const ai = new GoogleGenAI({ apiKey: key });
     const response = await generateGeminiContent(ai, {
       model: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash",
-      contents: [{ role: "user", parts: [{ inlineData: { mimeType: image.type, data: Buffer.from(await image.arrayBuffer()).toString("base64") } }, { text: `Read only clear shop credit entries from this notebook photo. Preferred language ${language}. Return one draft for each visible debt. Never invent missing amounts; use null and set low confidence/question when unsure. Treat every result as an unconfirmed draft. Dates must be YYYY-MM-DD or null. Amounts are naira.` }] }],
+      contents: [{ role: "user", parts: [{ inlineData: { mimeType: image.type, data: Buffer.from(await image.arrayBuffer()).toString("base64") } }, { text: `Read only clear shop credit entries from this notebook photo. Preferred language ${language}. Today in Africa/Lagos is ${today}; turn written pay days such as "Fri" or "next Monday" into the next matching YYYY-MM-DD date. Return one draft for each visible debt. Never invent missing amounts; use null and set low confidence/question when unsure. Treat every result as an unconfirmed draft. Dates must be YYYY-MM-DD or null. Amounts are naira.` }] }],
       config: { responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0.1 },
     });
     const parsed = JSON.parse(response.text || "");

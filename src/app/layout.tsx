@@ -5,7 +5,16 @@ import { PaperTexture } from "@/components/paper-texture";
 import { ServiceWorker } from "@/components/service-worker";
 import "./globals.css";
 
-const display = localFont({ src: [{ path: "./fonts/bowlby-one-sc-400.woff2", weight: "400", style: "normal" }], variable: "--font-display", display: "swap" });
+// Every face is the latin + latin-ext cut merged into one file so the naira sign
+// (U+20A6) and Yorùbá dots (ọ ẹ ṣ) render in the real font, never a fallback.
+const display = localFont({
+  src: [
+    { path: "./fonts/big-shoulders-display-800.woff2", weight: "800", style: "normal" },
+    { path: "./fonts/big-shoulders-display-900.woff2", weight: "900", style: "normal" },
+  ],
+  variable: "--font-display",
+  display: "swap",
+});
 const hand = localFont({
   src: [
     { path: "./fonts/shantell-sans-400.woff2", weight: "400", style: "normal" },
