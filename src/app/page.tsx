@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
+import { PaymentStamp, playPaymentThud } from "@/components/payment-stamp";
 import { useLedger } from "@/components/ledger-provider";
 import styles from "./landing.module.css";
 
@@ -11,6 +12,7 @@ const examples = [
   { label: "Say it", heading: "Speak to your book", detail: "“Iya Bisi collect two Indomie and Peak milk, ₦1,800. She go pay Friday.”" },
   { label: "Check it", heading: "Review the entry", detail: "Iya Bisi · Indomie and Peak milk · ₦1,800. Check the details before saving." },
   { label: "Remind", heading: "Prepare a kind reminder", detail: "“Hello Iya Bisi, a gentle reminder about the ₦1,800 in your shop book.”" },
+  { label: "E don pay", heading: "Stamp it paid", detail: "Iya Bisi paid in full. Her page closes and her receipt shows ₦0 remaining." },
 ];
 
 export default function LandingPage() {
@@ -45,7 +47,7 @@ export default function LandingPage() {
             <Link href="/open" onClick={leaveDemo} className={styles.primary}>Open your book <Icon name="chevron-right" width={20} height={20} /></Link>
             <button type="button" className={styles.secondary} onClick={tryDemo}>Try Mama Tolu&apos;s demo book</button>
           </div>
-          <p className={styles.note}>The demo uses made-up shop records.</p>
+          <p className={styles.note}>No sign-up for the demo. It uses made-up shop records and moves no money.</p>
         </div>
 
         <div className={styles.preview}>
@@ -53,16 +55,17 @@ export default function LandingPage() {
             <div className={styles.paperHeader}><span>Mama Tolu&apos;s book</span><span>Sample page</span></div>
             <div className={styles.previewBody} aria-live="polite" aria-atomic="true">
               <span className={styles.previewIcon} aria-hidden="true">
-                <Icon name={example === 0 ? "mic" : example === 1 ? "book" : "send"} width={28} height={28} />
+                <Icon name={example === 0 ? "mic" : example === 1 ? "book" : example === 2 ? "send" : "check"} width={28} height={28} />
               </span>
               <h2>{examples[example].heading}</h2>
               <p>{examples[example].detail}</p>
             </div>
-            <div className={styles.entryLine}><span>Iya Bisi</span><strong>₦1,800</strong></div>
+            <div className={`${styles.entryLine} ${example === 3 ? styles.entryPaid : ""}`}><span>Iya Bisi</span><strong>{example === 3 ? "₦0" : "₦1,800"}</strong></div>
+            {example === 3 ? <div className={styles.stampSpot}><PaymentStamp key="landing-stamp" full label="₦1,800" /></div> : null}
           </div>
           <div className={styles.steps} aria-label="Explore the sample page">
             {examples.map((item, index) => (
-              <button key={item.label} type="button" aria-pressed={example === index} onClick={() => setExample(index)}>{item.label}</button>
+              <button key={item.label} type="button" aria-pressed={example === index} onClick={() => { setExample(index); if (index === 3) playPaymentThud(); }}>{item.label}</button>
             ))}
           </div>
         </div>

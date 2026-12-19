@@ -90,7 +90,7 @@ export function CustomerScreen({ customerId }: { customerId: string }) {
       {ledger.reminders.length ? <section className="reminder-history"><h2>Reminder history</h2>{ledger.reminders.map((reminder) => <div key={reminder.id}><span>{new Date(reminder.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "short" })}</span><p>{reminder.tone} tone · {reminder.language.toUpperCase()} · WhatsApp draft opened</p></div>)}</section> : null}
 
       {reminding ? <ReminderSheet ledger={ledger} open onClose={() => setReminding(false)} /> : null}
-      {paying ? <PaymentSheet key={ledger.balanceKobo} ledger={ledger} open onClose={() => setPaying(false)} /> : null}
+      {paying ? <PaymentSheet ledger={ledger} open onClose={() => setPaying(false)} /> : null}
     </div>
   );
 }
