@@ -15,17 +15,17 @@ const display = localFont({
   variable: "--font-display",
   display: "swap",
 });
+// Caveat is the biro. It runs small, so size-adjust brings it up to the UI font's
+// x-height. ọ and ẹ were added from Caveat's own dot-below accent.
 const hand = localFont({
   src: [
-    { path: "./fonts/shantell-sans-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/shantell-sans-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/shantell-sans-600.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/shantell-sans-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/caveat-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/caveat-700.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-hand",
   display: "swap",
+  declarations: [{ prop: "size-adjust", value: "122%" }],
 });
-const mono = localFont({ src: [{ path: "./fonts/fragment-mono-400.woff2", weight: "400", style: "normal" }], variable: "--font-mono", display: "swap" });
 const ui = localFont({
   src: [
     { path: "./fonts/familjen-grotesk-400.woff2", weight: "400", style: "normal" },
@@ -54,7 +54,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${hand.variable} ${mono.variable} ${ui.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${hand.variable} ${ui.variable}`}>
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <LedgerProvider>{children}</LedgerProvider>

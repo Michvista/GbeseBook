@@ -1397,3 +1397,88 @@ h1, h2 { text-wrap: balance; }
 /* One toast rule: centred within the phone width, never pushed off-screen. */
 .toast { left: 0; right: 0; margin-inline: auto; transform: none; width: min(410px, calc(100vw - 32px)); }
 @media (min-width: 701px) { .toast { left: auto; right: max(16px, env(safe-area-inset-right)); margin-inline: 0; } }
+
+/* ===== Design pass v3: three fonts, steady spacing =====
+   Display (Big Shoulders) for page titles and big money.
+   UI (Familjen Grotesk) for headings, labels, buttons and amounts.
+   Hand (Caveat) only where a person would write in biro: names, notes, kickers. */
+:root { --font-mono: var(--font-ui); --gutter: 20px; --stack: 24px; }
+.odometer, [class*="amount"], .ledger-row__amount strong, .customer-entry__body, .receipt-line>b, .receipt-balance strong { font-variant-numeric: tabular-nums; }
+
+/* Headings that were in handwriting now read as clean UI headings */
+label, .field>span { font-family: var(--font-ui); font-weight: 600; font-size: 14px; color: #3d3a34; }
+.section-heading h2, .today-note h2, .agent-draft h2, .add-shop-form h2, .sheet__header h2, .reminder-history h2,
+.scan-privacy strong, .agent-runbar>p strong, .association-link strong, .page-loading, .ledger-none, .payment-complete p {
+  font-family: var(--font-ui); font-weight: 700; letter-spacing: -.01em;
+}
+.section-heading h2 { font-size: 21px; }
+.today-note h2 { font-size: 24px; line-height: 1.15; }
+.agent-draft h2 { font-size: 22px; }
+.add-shop-form h2 { font-size: 22px; }
+.book-brand strong { font: 700 16px var(--font-ui); letter-spacing: -.01em; }
+.ledger-search input, .scan-draft__fields input, .cover-label input:not([type=radio]) { font-family: var(--font-ui); }
+
+/* Small labels that were typewriter mono: quiet uppercase UI */
+.page-number, .customer-entry__date, .today-note__label, .pin-card__label, .weekly-summary__eyebrow, .guide-buddy__copy small, .guide-buddy__note small, .cover-topline, .cover-footer {
+  font-family: var(--font-ui); letter-spacing: .06em; text-transform: uppercase; font-size: 11px; font-weight: 700;
+}
+.ledger-row__amount strong { font: 700 19px var(--font-ui); letter-spacing: -.01em; }
+.paid-note { font: 700 11px var(--font-ui); letter-spacing: .08em; }
+
+/* Biro bits get room to breathe */
+.ledger-row__name strong { font-size: 22px; line-height: 1.1; }
+.shop-row__body strong { font-size: 23px; line-height: 1.1; }
+.home-total__heading p, .agent-heading p, .scan-heading p, .customer-heading p { font-size: 19px; line-height: 1.2; margin-bottom: 2px; }
+.customer-entry__body h2 { font-size: 24px; line-height: 1.1; }
+
+/* Page gutters and vertical rhythm */
+@media (max-width: 700px) { .book-main { width: calc(100% - 2 * var(--gutter)); } }
+.home-page, .shops-page, .agent-page, .scan-page, .customer-page { padding-top: 28px; }
+.agent-heading h1, .customer-heading h1, .scan-heading h1 { margin-bottom: 6px; }
+.agent-method, .agent-safety, .scan-privacy { margin: var(--stack) 0; padding: 16px 18px; gap: 14px; }
+.collected-strip { margin-top: 20px; margin-bottom: 4px; padding: 12px 16px; }
+.home-grid { margin-top: 28px; gap: 32px; }
+.section-heading { min-height: 48px; margin-bottom: 4px; }
+.ledger-tools { gap: 12px; margin: 14px 0 10px; }
+.ledger-row { min-height: 66px; padding: 8px 0; gap: 12px; }
+.today-note { margin-top: 0; padding: 22px; }
+.today-note h2 { margin: 12px 0 10px; }
+.agent-runbar, .agent-draft, .agent-skipped, .agent-empty, .scan-results, .scan-draft, .customer-payment, .customer-contact, .proof-dispute { margin: 18px 0; padding: 18px; }
+.agent-draft__actions, .customer-actions, .scan-actions { gap: 12px; margin-top: 14px; }
+.add-shop-form { margin-top: 36px; padding-top: 22px; }
+.add-shop-form .field { margin: 14px 0; }
+
+/* Customer page: readable width on desktop, no wrapped date column */
+.customer-page { max-width: 760px; }
+.customer-heading { margin-bottom: 8px; }
+.customer-entry { margin: 18px 0; padding: 18px 16px; }
+.customer-entry__date { min-width: 92px; white-space: nowrap; line-height: 1.5; }
+.customer-entry__date span { display: block; color: var(--color-ink); font-size: 13px; }
+.customer-entry__date small { display: block; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 12px; color: #625e56; }
+.customer-actions { margin-top: 18px; }
+
+/* Desktop nav: draft count sits beside its label */
+@media (min-width: 701px) {
+  .book-nav a { gap: 8px; }
+  .book-nav a b { position: static; margin-left: 2px; padding: 1px 6px; }
+  .home-page, .shops-page, .agent-page, .scan-page, .customer-page { padding-top: 36px; }
+}
+@media (max-width: 700px) {
+  .book-nav a b { margin-left: 30px; }
+  .agent-heading h1, .customer-heading h1, .scan-heading h1 { font-size: clamp(38px, 11vw, 52px); }
+}
+/* Entry: date sits on top on phones so the item name gets the full line */
+.customer-entry, .customer-payment { grid-template-columns: 96px minmax(0,1fr) auto; gap: 6px 14px; }
+.customer-entry > strong { font: 700 17px var(--font-ui); }
+.customer-entry__body p { margin: 6px 0 0; line-height: 1.45; }
+@media (max-width: 560px) {
+  .customer-entry { grid-template-columns: minmax(0,1fr) auto; }
+  .customer-entry__date { grid-column: 1 / -1; display: flex; flex-direction: row; gap: 10px; align-items: baseline; }
+  .customer-entry__date small { display: inline; }
+  .customer-payment { grid-template-columns: 64px minmax(0,1fr) auto; }
+}
+/* The ruled-line background fought the taller rows; row borders do the ruling now */
+.ledger-page { background-image: none; }
+.add-shop-form { gap: 14px; }
+.add-shop-form .field { margin: 0; }
+.add-shop-form .field>span { margin-bottom: 6px; }
