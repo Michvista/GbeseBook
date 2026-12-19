@@ -2,11 +2,11 @@
 
 Team Win · Fintech and payments track · Hard deadline Sunday 20 December 2026, 11:59 pm WAT.
 
-Fill in the two links marked `[LIVE URL]` and `[X POST URL]` before you paste anything.
+Fill in the link marked `[X POST URL]` before you paste anything. The live site is on Render free tier, so open it about a minute before you demo or submit so it is awake (first load after idle takes about 50 seconds).
 
 - Repo: https://github.com/Michvista/GbeseBook
-- Live demo: [LIVE URL]
-- Raw screen recording for the video: `submission/gbese-book-screen-recording.mp4` (65 seconds, phone size, no audio, not committed)
+- Live demo: https://gbese-book.onrender.com
+- Raw screen recording for the video: `submission/gbese-book-screen-recording.mp4` (about 69 seconds, 1080x1920, no audio, not committed)
 
 ---
 
@@ -62,7 +62,7 @@ Next.js, React, TypeScript, Tailwind CSS, Motion, Drizzle ORM, PostgreSQL (Neon)
 > Gbese Book: talk in Pidgin, Yorùbá or English, and it writes the debt, reminds the customer politely on WhatsApp, and stamps DON PAY when they pay.
 >
 > Built for #zurahack @zura_hack
-> Live: [LIVE URL]
+> Live: https://gbese-book.onrender.com
 > Code: https://github.com/Michvista/GbeseBook
 
 Attach the video, post from your own account, pin it, then paste the post link into the workspace.
