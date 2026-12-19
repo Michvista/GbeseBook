@@ -63,11 +63,17 @@ export function GuideCharacter() {
   }
   function reopen() {
     sessionStorage.removeItem("gbese-guide-dismissed");
+    if (state === "open") {
+      router.push(steps[step].route);
+      return;
+    }
     setStep(0);
     setState("open");
     if (pathname !== "/book") router.push("/book");
   }
-  if (state === "closed") return (
+  // Off the page the current step points at (a customer page, say), fold the
+  // guide into its launcher so it never sits over content it is not about.
+  if (state === "closed" || pathname !== steps[step].route) return (
     <button type="button" className={styles.launcher} onClick={reopen} aria-label={snapshot.shop.language === "pcm" || snapshot.shop.language === "en" ? "Open Tolu’s guide" : words.name}>
       <span aria-hidden="true"><Tolu /></span> {words.guide}
     </button>

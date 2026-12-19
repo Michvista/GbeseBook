@@ -88,3 +88,14 @@ describe("dignified reminders", () => {
     expect(message).not.toMatch(/\{\w+\}/);
   });
 });
+
+describe("outstandingTotal", () => {
+  it("matches the active shop's customer list, not every shop in the snapshot", async () => {
+    const { buildCustomerLedgers, outstandingTotal } = await import("@/lib/domain");
+    const { seedLedger } = await import("@/lib/demo");
+    const snapshot = seedLedger();
+    const listTotal = buildCustomerLedgers(snapshot).reduce((sum, ledger) => sum + ledger.balanceKobo, 0);
+    expect(outstandingTotal(snapshot)).toBe(listTotal);
+    expect(snapshot.entries.some((entry) => !snapshot.customers.find((customer) => customer.id === entry.customerId && customer.shopId === snapshot.shop.id))).toBe(true);
+  });
+});

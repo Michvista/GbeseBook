@@ -178,3 +178,15 @@
   .nav { gap: 6px; font-size: 12px; }
   .signIn { padding-inline: 7px; }
 }
+
+/* Notebook identity on the first screen: signage type, ink buttons, red margin. */
+.page { --landing-ink: #151515; --landing-blue: #151515; }
+.intro { position: relative; padding-left: clamp(16px, 3vw, 28px); border-left: 4px solid #d9473b; }
+.intro h1 { font: 400 clamp(44px, 5.2vw, 76px)/.98 var(--font-display), sans-serif; letter-spacing: -.01em; text-transform: uppercase; }
+.description { color: #3a372f; }
+.primary { background: #151515; border-color: #151515; }
+.primary:hover, .primary:focus-visible { background: #1f3a93; border-color: #1f3a93; }
+.secondary { border-color: #151515; color: #151515; background: #fffaf0; }
+.secondary:hover, .secondary:focus-visible { background: #151515; color: #f4eedc; }
+.howLink { color: #1f3a93; }
+.nav a:hover, .nav a:focus-visible { background: #151515; }

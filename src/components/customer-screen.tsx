@@ -44,7 +44,7 @@ export function CustomerScreen({ customerId }: { customerId: string }) {
     <div className="customer-page">
       <Link href="/book" className="back-link"><Icon name="arrow-left" /> Who owe me</Link>
       <header className="customer-heading">
-        <div><p>Customer page</p><h1>{customer.displayName}</h1><span>Since {friendlyDay(customer.createdAt.slice(0, 10))}</span></div>
+        <div><p>Customer page</p><h1>{customer.displayName}</h1><span>In the book since {friendlyDay(customer.createdAt.slice(0, 10)).replace(/^on /, "")}</span></div>
         <span className={`customer-balance-dot ${ledger.balanceKobo ? "is-open" : "is-paid"}`} aria-label={ledger.balanceKobo ? "Open balance" : "Paid"} />
       </header>
 
@@ -78,7 +78,7 @@ export function CustomerScreen({ customerId }: { customerId: string }) {
         )) : <div className="empty-ledger"><p>Nothing dey this page yet.</p></div>}
       </section>
 
-      <section className="double-balance"><span>Balance</span><strong>{formatNaira(ledger.balanceKobo)}</strong></section>
+      <section className={`double-balance ${ledger.balanceKobo ? "" : "is-clear"}`}><span>{ledger.balanceKobo ? "Balance wey remain" : "Page clear"}</span><strong>{ledger.balanceKobo ? formatNaira(ledger.balanceKobo) : <span className="mini-stamp">DON PAY</span>}</strong></section>
       <div className="customer-actions">
         <button className="paper-button" data-guide="remind" type="button" onClick={() => setReminding(true)} disabled={!ledger.balanceKobo}><Icon name="send" /> Remind am</button>
         <button className="ink-button" type="button" onClick={() => setPaying(true)} disabled={!ledger.balanceKobo}><Icon name="money" /> E don pay</button>

@@ -21,6 +21,7 @@
 .launcher:hover { background: #e9dfca; color: #24211c; }
 :global([data-walk-highlight="true"]) { outline: 3px solid #31539b !important; outline-offset: 4px; }
 @media (max-width: 560px) {
+  .launcher { justify-content: center; min-width: 48px; padding: 3px; font-size: 0; gap: 0; }
   .panel { top: max(8px, env(safe-area-inset-top)); right: 8px; width: calc(100vw - 16px); grid-template-columns: 48px minmax(0, 1fr); gap: 8px; padding: 10px 32px 10px 9px; }
   .portrait { width: 48px; height: 62px; }
   .content strong { font-size: 18px; }

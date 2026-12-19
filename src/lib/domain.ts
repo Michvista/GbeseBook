@@ -161,9 +161,10 @@ export function buildCustomerLedgers(
 }
 
 export function outstandingTotal(snapshot: LedgerSnapshot): number {
-  const debt = snapshot.entries.reduce((sum, entry) => sum + entry.amountKobo, 0);
-  const paid = snapshot.payments.reduce((sum, payment) => sum + payment.amountKobo, 0);
-  return Math.max(0, debt - paid);
+  // Sum per-customer balances for the active shop only, so the headline total
+  // always matches the list below it and one customer's overpayment never
+  // hides another customer's debt.
+  return buildCustomerLedgers(snapshot).reduce((sum, ledger) => sum + ledger.balanceKobo, 0);
 }
 
 export function normaliseNigerianPhone(input: string): string | null {
