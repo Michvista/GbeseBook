@@ -1394,3 +1394,6 @@ h1, h2 { text-wrap: balance; }
 .payment-stamp--part { border-color: var(--color-biro); outline-color: var(--color-biro); color: var(--color-biro); }
 .payment-complete .payment-stamp { margin: 10px 0 14px; }
 .payment-complete p { font: 600 18px var(--font-hand); color: var(--color-ink); }
+/* One toast rule: centred within the phone width, never pushed off-screen. */
+.toast { left: 0; right: 0; margin-inline: auto; transform: none; width: min(410px, calc(100vw - 32px)); }
+@media (min-width: 701px) { .toast { left: auto; right: max(16px, env(safe-area-inset-right)); margin-inline: 0; } }
