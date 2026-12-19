@@ -8,7 +8,7 @@ import { formatNaira, friendlyDay, itemsLabel, makeReminderMessage, reminderCool
 import type { CustomerLedger, Language, Tone } from "@/lib/types";
 
 export function ReminderSheet({ ledger, open, onClose }: { ledger: CustomerLedger; open: boolean; onClose: () => void }) {
-  const { snapshot, createReminder } = useLedger();
+  const { snapshot, createReminder, showToast } = useLedger();
   const [tone, setTone] = useState<Tone>("soft");
   const [language, setLanguage] = useState<Language>(ledger.customer.language);
   const [lateApproved, setLateApproved] = useState(false);
@@ -33,6 +33,14 @@ export function ReminderSheet({ ledger, open, onClose }: { ledger: CustomerLedge
     try {
       const result = await createReminder(ledger.customer.id, tone, language);
       window.location.assign(result.whatsappUrl);
+      // On phones WhatsApp opens as another app and this page stays open behind
+      // it. Close the sheet so the owner is not stuck on a spinner when she
+      // comes back, and say plainly that sending is still her step.
+      window.setTimeout(() => {
+        setSending(false);
+        showToast("WhatsApp don open with the message. Press Send there; we no go claim say e deliver.");
+        onClose();
+      }, 1200);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "WhatsApp never open. Try again.");
       setSending(false);

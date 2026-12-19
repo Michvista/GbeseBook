@@ -247,7 +247,8 @@ export function greetingForLagos(now = new Date()): Record<Language, string> {
       hourCycle: "h23",
     }).format(now),
   );
-  const period = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  // Before 5am the customer is still in last night, so keep the evening greeting.
+  const period = hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 17 ? "afternoon" : "evening";
   return {
     en: `Good ${period},`,
     pcm: period === "morning" ? "Good morning," : period === "afternoon" ? "Good afternoon," : "Good evening,",
