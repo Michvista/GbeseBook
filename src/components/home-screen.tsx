@@ -8,7 +8,22 @@ import { useLedger } from "@/components/ledger-provider";
 import { OdometerTotal } from "@/components/odometer-total";
 import { VoiceFlow } from "@/components/voice-flow";
 import { buildCustomerLedgers, collectedRecently, formatNaira, friendlyDay, itemsLabel, outstandingTotal } from "@/lib/domain";
+import { shopStatement } from "@/lib/credit";
 import type { CustomerLedger } from "@/lib/types";
+
+function RecordNote() {
+  const { snapshot } = useLedger();
+  const statement = useMemo(() => shopStatement(snapshot), [snapshot]);
+  if (!statement.entries) return null;
+  return (
+    <Link href="/book/report" className="record-note" data-guide="report">
+      <span className="record-note__label">Your credit record</span>
+      <strong>{Math.round(statement.repaidShare * 100)}% repaid</strong>
+      <span>{formatNaira(statement.givenKobo)} credit given in {statement.days} days. Show am to a lender or your cooperative.</span>
+      <b>See your record <Icon name="chevron-right" /></b>
+    </Link>
+  );
+}
 
 function OverdueCircle() {
   return (
@@ -143,6 +158,7 @@ export function HomeScreen() {
           )}
         </section>
 
+        <div className="home-side">
         <aside className="today-note">
           <span className="today-note__tape" aria-hidden="true" />
           <p className="today-note__label">Today for your book</p>
@@ -152,6 +168,8 @@ export function HomeScreen() {
           <Link href="/book/agent">Check today&apos;s plan <Icon name="chevron-right" /></Link>
           <small><Icon name="check" width={14} height={14} /> Human approval always on</small>
         </aside>
+        <RecordNote />
+        </div>
       </div>
       <VoiceFlow />
     </div>

@@ -43,7 +43,7 @@ export function seedLedger(): LedgerSnapshot {
     displayName,
     phone,
     language: language as Customer["language"],
-    createdAt: new Date(Date.now() - (30 - index) * 86_400_000).toISOString(),
+    createdAt: new Date(Date.now() - (95 - index) * 86_400_000).toISOString(),
   }));
 
   const entry = (
@@ -79,7 +79,36 @@ export function seedLedger(): LedgerSnapshot {
     entry("entry_hauwa_1", "cust_hauwa", 150_000, -3, -6, "Garri and sugar"),
     entry("entry_chidi_1", "cust_chidi", 280_000, 2, -2, "Palm oil and salt"),
   ];
+  // Older pages that were already cleared, so the credit history and the
+  // reliability badges have something real to read. Each old debt is matched
+  // by a payment of the same amount, so today's balances do not change.
+  const history: Array<[string, number, number, number, string, Payment["method"]]> = [
+    // customer, amount, created days ago, days after creation it was paid, item, method (due 7 days after creation)
+    ["cust_bisi", 150_000, 75, 6, "Rice", "cash"],
+    ["cust_bisi", 220_000, 50, 5, "Indomie carton", "transfer"],
+    ["cust_bisi", 90_000, 25, 7, "Sugar and Milo", "cash"],
+    ["cust_emeka", 300_000, 70, 12, "Groundnut oil", "cash"],
+    ["cust_emeka", 120_000, 45, 7, "Bread and eggs", "transfer"],
+    ["cust_emeka", 260_000, 30, 9, "Rice", "cash"],
+    ["cust_nkechi", 180_000, 80, 20, "Detergent", "cash"],
+    ["cust_nkechi", 240_000, 55, 19, "Soap and Omo", "cash"],
+    ["cust_nkechi", 150_000, 35, 18, "Provisions", "transfer"],
+    ["cust_sade", 200_000, 60, 6, "Milk and Milo", "transfer"],
+    ["cust_sade", 160_000, 40, 7, "Indomie", "cash"],
+    ["cust_kunle", 110_000, 65, 3, "Bread", "cash"],
+    ["cust_kunle", 130_000, 20, 5, "Eggs and bread", "transfer"],
+    ["cust_tunde", 300_000, 85, 10, "Indomie carton", "cash"],
+    ["cust_tunde", 175_000, 40, 6, "Spaghetti and oil", "cash"],
+  ];
+  const historyPayments: Payment[] = [];
+  history.forEach(([customerId, amountKobo, ago, paidAfter, item, method], index) => {
+    const old = entry(`entry_old_${index}`, customerId, amountKobo, 7 - ago, -ago, item);
+    entries.push(old);
+    historyPayments.push({ id: `payment_old_${index}`, shopId: shop.id, customerId, amountKobo, method, createdAt: new Date(Date.now() - (ago - paidAfter) * 86_400_000).toISOString() });
+  });
+
   const payments: Payment[] = [
+    ...historyPayments,
     {
       id: "payment_emeka_1",
       shopId: shop.id,

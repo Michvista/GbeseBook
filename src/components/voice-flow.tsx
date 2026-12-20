@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { useLedger } from "@/components/ledger-provider";
 import { PaymentStamp, playPaymentThud } from "@/components/payment-stamp";
 import { Sheet } from "@/components/sheet";
+import { creditCheck } from "@/lib/credit";
 import { formatNaira, lagosDate, nairaToKobo, parseNairaInput, parsePracticeVoice } from "@/lib/domain";
 import { getQueuedVoiceNotes, queueVoiceNote, removeQueuedVoiceNote } from "@/lib/offline";
 import { speakText, stopSpeaking } from "@/lib/speech";
@@ -403,6 +404,12 @@ export function VoiceFlow() {
                 </> : null}
                 {!customerId ? <label><span>WhatsApp number (optional now)</span><input type="tel" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="0803 123 4567" /></label> : null}
               </div>
+              {(() => {
+                if (kind !== "debt" || !customerId) return null;
+                const newKobo = nairaToKobo(Number(amount.replace(/,/g, "")) || 0);
+                const warning = creditCheck(snapshot.entries.filter((item) => item.customerId === customerId), snapshot.payments.filter((item) => item.customerId === customerId), newKobo);
+                return warning ? <p className="credit-check" role="note"><Icon name="info" width={18} height={18} /><span><b>Credit check.</b> {warning} You fit still save am.</span></p> : null;
+              })()}
               <blockquote className="original-transcript">“{draft.transcript}” <span>{draft.confidence === "low" ? "Please check every detail" : "What I heard"}</span></blockquote>
               {error ? <div className="inline-error" role="alert">{error}</div> : null}
               <div className="confirm-actions">

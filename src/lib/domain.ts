@@ -213,29 +213,29 @@ interface MessageSlots {
 
 const templates: Record<Language, Record<Tone, string>> = {
   pcm: {
-    soft: "{greeting} {name}. Na {shop}. I just wan remind you say the {items} wey you collect {day} still remain {balance}. Whenever e reach your hand, no wahala. See am here: {link}. God bless you.",
-    normal: "{greeting} {name}. Na {shop}. The {balance} for {items} wey you collect {day} never complete. Abeg try send am this week. All the details dey here: {link}. Thank you.",
-    firm: "{greeting} {name}. Na {shop}. The {balance} from {day} don pass two weeks now. Abeg make you settle am before Saturday. Details: {link}. Thank you.",
+    soft: "{greeting} {name}. Na {shop}. I just wan remind you say the {items} wey you collect {day} still remain {balance}. Whenever e reach your hand, no wahala. See am or pay with card or transfer here: {link}. God bless you.",
+    normal: "{greeting} {name}. Na {shop}. The {balance} for {items} wey you collect {day} never complete. Abeg try send am this week. See the details or pay with card or transfer here: {link}. Thank you.",
+    firm: "{greeting} {name}. Na {shop}. The {balance} from {day} don pass two weeks now. Abeg make you settle am before Saturday. Pay or see details here: {link}. Thank you.",
   },
   en: {
-    soft: "{greeting} {name}. This is {shop}. A gentle reminder about the {items} you collected {day}, with {balance} still outstanding. Whenever you are able, no pressure. You can see the details here: {link}. Thank you.",
-    normal: "{greeting} {name}. This is {shop}. The {balance} balance for the {items} you collected {day} is still outstanding. Please try to send it this week. The details are here: {link}. Thank you.",
-    firm: "{greeting} {name}. This is {shop}. The {balance} from {day} is now more than two weeks overdue. Please settle it before Saturday. Details: {link}. Thank you.",
+    soft: "{greeting} {name}. This is {shop}. A gentle reminder about the {items} you collected {day}, with {balance} still outstanding. Whenever you are able, no pressure. You can see the details or pay by card or transfer here: {link}. Thank you.",
+    normal: "{greeting} {name}. This is {shop}. The {balance} balance for the {items} you collected {day} is still outstanding. Please try to send it this week. See the details or pay by card or transfer here: {link}. Thank you.",
+    firm: "{greeting} {name}. This is {shop}. The {balance} from {day} is now more than two weeks overdue. Please settle it before Saturday. Pay or see details here: {link}. Thank you.",
   },
   yo: {
-    soft: "{greeting} {name}. {shop} ni. Mo kan fẹ́ rán yín létí pé {balance} ló kù fún {items} tí ẹ gbà {day}. Tí owó bá tó ẹ, kò sí wàhálà. Ẹ wò ó níbí: {link}. Ẹ ṣé.",
-    normal: "{greeting} {name}. {shop} ni. {balance} ló ṣì kù fún {items} tí ẹ gbà {day}. Jọ̀wọ́ ẹ gbìyànjú láti fi ránṣẹ́ láàárín ọsẹ̀ yìí. Àlàyé rẹ̀ wà níbí: {link}. Ẹ ṣé.",
-    firm: "{greeting} {name}. {shop} ni. {balance} láti {day} ti kọjá ọsẹ̀ méjì. Jọ̀wọ́ ẹ san án kí ọsẹ̀ tó parí. Àlàyé: {link}. Ẹ ṣé.",
+    soft: "{greeting} {name}. {shop} ni. Mo kan fẹ́ rán yín létí pé {balance} ló kù fún {items} tí ẹ gbà {day}. Tí owó bá tó ẹ, kò sí wàhálà. Ẹ wò ó tàbí kí ẹ sanwó níbí: {link}. Ẹ ṣé.",
+    normal: "{greeting} {name}. {shop} ni. {balance} ló ṣì kù fún {items} tí ẹ gbà {day}. Jọ̀wọ́ ẹ gbìyànjú láti fi ránṣẹ́ láàárín ọsẹ̀ yìí. Àlàyé rẹ̀ àti ibi tí ẹ ti lè sanwó wà níbí: {link}. Ẹ ṣé.",
+    firm: "{greeting} {name}. {shop} ni. {balance} láti {day} ti kọjá ọsẹ̀ méjì. Jọ̀wọ́ ẹ san án kí ọsẹ̀ tó parí. Ẹ sanwó tàbí ẹ wo àlàyé níbí: {link}. Ẹ ṣé.",
   },
   ha: {
-    soft: "{greeting} {name}. Daga {shop} ne. Ina son in tuna maka da {items} da ka karɓa {day}, har yanzu {balance} ya rage. Idan ka samu damar biya, babbar matsala. Ga bayanin nan: {link}. Allah ya albarkaci ka.",
-    normal: "{greeting} {name}. Daga {shop} ne. {balance} na {items} da ka karɓa {day} bai cika ba. Don Allah ka ƙoƙari ka biya wannan mako. Ga cikakken bayani: {link}. Na gode.",
-    firm: "{greeting} {name}. Daga {shop} ne. {balance} tun daga {day} ya wuce makonni biyu. Don Allah ka biya kafin Asabar. Bayani: {link}. Na gode.",
+    soft: "{greeting} {name}. Daga {shop} ne. Ina son in tuna maka da {items} da ka karɓa {day}, har yanzu {balance} ya rage. Idan ka samu damar biya, babu matsala. Ga bayani, ko ka biya a nan: {link}. Allah ya albarkaci ka.",
+    normal: "{greeting} {name}. Daga {shop} ne. {balance} na {items} da ka karɓa {day} bai cika ba. Don Allah ka ƙoƙari ka biya wannan mako. Ga cikakken bayani, ko ka biya a nan: {link}. Na gode.",
+    firm: "{greeting} {name}. Daga {shop} ne. {balance} tun daga {day} ya wuce makonni biyu. Don Allah ka biya kafin Asabar. Biya ko duba bayani a nan: {link}. Na gode.",
   },
   ig: {
-    soft: "{greeting} {name}. Ọ bụ {shop}. Achọrọ m ichetara gị maka {items} i buru {day}, {balance} ka dị. Mgbe o ruru gị aka, ọ nweghị nsogbu. Lee ya ebe a: {link}. Chineke gozie gị.",
-    normal: "{greeting} {name}. Ọ bụ {shop}. {balance} maka {items} i buru {day} ezuchabeghị. Biko nwaa ziga ya izu a. Nkọwa niile dị ebe a: {link}. Daalụ.",
-    firm: "{greeting} {name}. Ọ bụ {shop}. {balance} site na {day} agafeela izu abụọ ugbu a. Biko kwụọ ya tupu Satọdee. Nkọwa: {link}. Daalụ.",
+    soft: "{greeting} {name}. Ọ bụ {shop}. Achọrọ m ichetara gị maka {items} i buru {day}, {balance} ka dị. Mgbe o ruru gị aka, ọ nweghị nsogbu. Lee ya, ma ọ bụ kwụọ ụgwọ ebe a: {link}. Chineke gozie gị.",
+    normal: "{greeting} {name}. Ọ bụ {shop}. {balance} maka {items} i buru {day} ezuchabeghị. Biko nwaa ziga ya izu a. Nkọwa niile dị ebe a, ị nwekwara ike ịkwụ ụgwọ: {link}. Daalụ.",
+    firm: "{greeting} {name}. Ọ bụ {shop}. {balance} site na {day} agafeela izu abụọ ugbu a. Biko kwụọ ya tupu Satọdee. Kwụọ ụgwọ ma ọ bụ lee nkọwa ebe a: {link}. Daalụ.",
   },
 };
 
