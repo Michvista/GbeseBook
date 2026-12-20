@@ -35,6 +35,9 @@ Bookkeeping apps expect typing, categories and dashboards. Mama Tolu has one fre
 6. **Gbese Agent.** Each morning it reads the ledger, decides who to remind, picks the tone from their history and explains why in one line. She approves each one.
 7. **Scan the old book.** A photo of a handwritten page becomes editable draft lines.
 8. **Works on bad network.** Voice notes queue on the phone and become drafts when data returns.
+9. **Credit record.** The book turns daily entries into a 90-day credit record: credit given, share repaid, share paid by the due day, average days to repay, money at risk, month by month. She can share it with a lender or cooperative as text, or save it as a PDF. Informal shops are refused loans for having no records; this one builds itself.
+10. **Know who to trust.** Each customer gets a payment habit from their own history ("Pays on time", "Sometimes late", "Often late"). Before new credit goes to someone already late, the confirm card shows a credit check. It never blocks her; she decides.
+11. **Pay from the reminder.** Every reminder now says the customer can pay by card or transfer from the receipt link, which opens Paystack checkout (test mode) and clears the debt through a verified webhook.
 
 ### How it works (Execution)
 Next.js App Router PWA, TypeScript, Postgres with Drizzle. Money is always integer kobo, and balances are worked out from entries minus payments, so they cannot drift. Gemini hears audio and reads photos with a JSON schema, checked with Zod. Spitch or YarnGPT read entries and receipts back in Nigerian voices. Paystack test mode with an HMAC-checked webhook. A daily cron prepares agent drafts. Every customer query in remote mode is scoped to the signed-in shop.

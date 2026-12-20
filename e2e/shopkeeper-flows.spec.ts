@@ -237,3 +237,22 @@ test("weekly voice note can be prepared and downloaded", async ({ page }) => {
   await expect(page.getByLabel("Weekly summary voice note")).toBeVisible();
   await expect(page.getByRole("link", { name: "Download audio" })).toHaveAttribute("download", "gbese-week.mp3");
 });
+
+test("credit record and credit check read the shop's own history", async ({ page }) => {
+  await openDemoBook(page);
+  await page.getByRole("link", { name: /See your record/ }).click();
+  await expect(page).toHaveURL(/\/book\/report$/);
+  await expect(page.getByRole("heading", { name: "Credit record" })).toBeVisible();
+  await expect(page.getByText("Already repaid")).toBeVisible();
+  await expect(page.getByText(/It is not a credit score/)).toBeVisible();
+
+  await page.goto("/book/customer/cust_nkechi");
+  await expect(page.getByText("Often late")).toBeVisible();
+
+  await page.goto("/book");
+  await page.getByRole("button", { name: "Talk to log a debt or payment" }).click();
+  await page.getByRole("button", { name: "Type am instead" }).click();
+  await page.locator("#typed-entry").fill("Mama Nkechi collect two soap, 1500 naira, she go pay Friday");
+  await page.locator(".typed-voice button").last().click();
+  await expect(page.locator(".credit-check")).toContainText("Already owes ₦3,200 and is 7 days late");
+});

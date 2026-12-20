@@ -7,6 +7,7 @@ import { useLedger } from "@/components/ledger-provider";
 import { PaymentSheet } from "@/components/payment-sheet";
 import { ReminderSheet } from "@/components/reminder-sheet";
 import { allocatePayments, buildCustomerLedgers, formatNaira, friendlyDay, itemsLabel, normaliseNigerianPhone } from "@/lib/domain";
+import { customerReliability } from "@/lib/credit";
 import { speakText } from "@/lib/speech";
 
 export function CustomerScreen({ customerId }: { customerId: string }) {
@@ -47,6 +48,16 @@ export function CustomerScreen({ customerId }: { customerId: string }) {
         <div><p>Customer page</p><h1>{customer.displayName}</h1><span>In the book since {friendlyDay(customer.createdAt.slice(0, 10)).replace(/^on /, "")}</span></div>
         <span className={`customer-balance-dot ${ledger.balanceKobo ? "is-open" : "is-paid"}`} aria-label={ledger.balanceKobo ? "Open balance" : "Paid"} />
       </header>
+
+      {(() => {
+        const reliability = customerReliability(ledger.entries, ledger.payments);
+        return (
+          <section className={`reliability reliability--${reliability.level}`} aria-label="Payment habit">
+            <span className="reliability__dot" aria-hidden="true" />
+            <div><strong>{reliability.label}</strong><span>{reliability.detail}</span></div>
+          </section>
+        );
+      })()}
 
       {disputes.map((dispute) => {
         const proof = ledger.entries.find((entry) => entry.id === dispute.entryId) ?? ledger.entries[0];
