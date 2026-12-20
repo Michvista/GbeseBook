@@ -65,7 +65,12 @@ export function ReceiptScreen({ token }: { token: string }) {
       inFlight = true;
       attempts += 1;
       setCheckingPayment(true);
-      void loadRemote(true).then((updated) => {
+      // Ask Paystack directly on the first try and every few tries after, so the
+      // receipt clears even when the webhook is slow or missing.
+      const verify = attempts === 1 || attempts % 4 === 0
+        ? fetch(`/api/pay/${token}/verify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference }) }).catch(() => null)
+        : Promise.resolve(null);
+      void verify.then(() => loadRemote(true)).then((updated) => {
         if (!active) return;
         if (updated?.payments.some((payment) => payment.paystackRef === reference)) {
           window.clearInterval(timer);
@@ -80,7 +85,7 @@ export function ReceiptScreen({ token }: { token: string }) {
       }).finally(() => { inFlight = false; });
     }, 2_000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [loadRemote, mode]);
+  }, [loadRemote, mode, token]);
 
   const allocation = useMemo(() => receipt ? allocatePayments(receipt.entries, receipt.payments).entries : [], [receipt]);
 
